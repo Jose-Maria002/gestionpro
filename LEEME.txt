@@ -1,0 +1,17 @@
+GESTIÓNPRO · versión web (móvil y ordenador) · José María Luque Sánchez
+=====================================================================
+
+index.html             GestiónPro completo (el mismo archivo que usas en el ordenador)
+manifest.webmanifest   datos para instalarlo como app
+sw.js                  permite instalarlo y abrirlo sin conexión
+icons/                 iconos JMLS
+
+Dirección: https://jose-maria002.github.io/gestionpro/
+
+Tus DATOS no están aquí: están en tu Google Drive y en cada dispositivo. Para verlos hace
+falta tu CLAVE de sincronización, que nunca se guarda en este repositorio.
+
+Primera vez en el móvil: abre la dirección → pega la URL /exec de tu Apps Script y tu CLAVE
+→ «Conectar». Luego menú del navegador → «Instalar aplicación» / «Añadir a pantalla de inicio».
+
+Actualizar: sube el index.html nuevo y cambia 'gestionpro-v1' por 'gestionpro-v2' (v3…) en sw.js.
