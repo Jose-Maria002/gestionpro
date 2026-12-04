@@ -62,6 +62,27 @@ h1,h2,h3{font-family:'DM Serif Display',serif;font-weight:400;}
 .tab-btn{padding:8px 16px;border:none;background:none;cursor:pointer;font-family:inherit;font-size:13px;color:var(--ink3);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .14s;font-weight:500;}
 .tab-btn:hover{color:var(--ink2);}
 .tab-btn.active{color:var(--accent);border-bottom-color:var(--accent);}
+/* Menú de secciones del cliente */
+.cm-wrap{position:relative;margin-bottom:1.25rem;}
+.cm-btn{display:flex;align-items:center;gap:12px;width:100%;max-width:360px;padding:9px 14px 9px 10px;border:1px solid var(--border);border-radius:14px;background:var(--surface);cursor:pointer;font-family:inherit;text-align:left;box-shadow:0 1px 2px rgba(15,23,42,.04);transition:border-color .15s,box-shadow .15s;}
+.cm-btn:hover,.cm-wrap.open .cm-btn{border-color:var(--accent);box-shadow:0 4px 14px rgba(30,58,95,.12);}
+.cm-cur{flex:1;display:flex;flex-direction:column;line-height:1.15;}
+.cm-cur small{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);}
+.cm-cur b{font-family:'DM Serif Display',serif;font-weight:400;font-size:19px;color:var(--ink);}
+.cm-chev{width:18px;height:18px;color:var(--ink3);transition:transform .2s;}
+.cm-wrap.open .cm-chev{transform:rotate(180deg);}
+.cm-ic{flex:none;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;}
+.cm-ic svg{width:19px;height:19px;}
+.cm-panel{position:absolute;z-index:60;top:calc(100% + 8px);left:0;width:min(640px,100%);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:8px;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:0 18px 40px rgba(15,23,42,.18);opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .16s,transform .16s;}
+.cm-wrap.open .cm-panel{opacity:1;transform:none;pointer-events:auto;}
+.tab-btn.cm-it{display:flex;align-items:center;gap:11px;padding:9px 10px;margin:0;border:0;border-radius:11px;text-align:left;color:var(--ink);white-space:normal;}
+.tab-btn.cm-it .cm-ic{background:var(--bg);color:var(--accent);border:1px solid var(--border);}
+.tab-btn.cm-it:hover{background:var(--bg);}
+.tab-btn.cm-it.active{background:rgba(30,58,95,.07);color:var(--ink);}
+.tab-btn.cm-it.active .cm-ic{background:var(--accent);color:#fff;border-color:var(--accent);}
+.cm-tx{display:flex;flex-direction:column;line-height:1.25;}
+.cm-tx b{font-weight:600;font-size:13.5px;}
+.cm-tx small{font-size:11.5px;color:var(--ink3);}
 .tab-content{display:none;}
 
 /* CARDS */
@@ -297,6 +318,8 @@ table.dt tr:hover td{background:#F9F7F3;}
   .tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .tabs::-webkit-scrollbar{display:none}
   .tab-btn{padding:10px 13px}
+  .cm-btn{max-width:none}
+  .cm-panel{grid-template-columns:minmax(0,1fr);max-height:65vh;overflow:auto}
   table.dt{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:nowrap}
   .card{padding:.9rem .85rem}
   .overlay{padding:0;align-items:flex-end}
@@ -728,19 +751,24 @@ table.dt tr:hover td{background:#F9F7F3;}
       </button>
     </div>
 
-    <div class="tabs no-print">
-      <button class="tab-btn" data-tab="notas" onclick="switchTab('notas')">Notas contables</button>
-      <button class="tab-btn" data-tab="ops" onclick="switchTab('ops')">Operaciones</button>
-      <button class="tab-btn" data-tab="facturas" onclick="switchTab('facturas')">Facturas</button>
-      <button class="tab-btn" data-tab="recibidas" onclick="switchTab('recibidas')">Facturas recibidas</button>
-      <button class="tab-btn active" data-tab="caja" onclick="switchTab('caja')">Caja diaria</button>
-      <button class="tab-btn" data-tab="nominas" onclick="switchTab('nominas')">Nóminas</button>
-      <button class="tab-btn" data-tab="visitas" onclick="switchTab('visitas')">Visitas técnicas</button>
-      <button class="tab-btn" data-tab="rutas" onclick="switchTab('rutas')">Rutas</button>
-      <button class="tab-btn" data-tab="tiempo" onclick="switchTab('tiempo')">⏱ Tiempo</button>
-      <button class="tab-btn" data-tab="diario" onclick="switchTab('diario')">Diario</button>
-      <button class="tab-btn" data-tab="passwords" onclick="switchTab('passwords')">Contraseñas</button>
-      <button class="tab-btn" data-tab="historial" onclick="switchTab('historial')">Historial caja</button>
+    <div class="cm-wrap no-print" id="cm-wrap">
+      <button class="cm-btn" id="cm-btn" onclick="cmMenu()" aria-haspopup="true" aria-expanded="false">
+        <span class="cm-ic" id="cm-cur-ic"></span>
+        <span class="cm-cur"><small>Sección</small><b id="cm-cur">Caja diaria</b></span>
+        <svg class="cm-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="cm-panel" id="cm-panel" role="menu">
+        <button class="tab-btn cm-it" data-tab="ops" onclick="switchTab('ops');cmMenu(false)"><span class="cm-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h12"/></svg></span><span class="cm-tx"><b>Operaciones</b><small>Altas, bajas y movimientos</small></span></button>
+        <button class="tab-btn cm-it" data-tab="facturas" onclick="switchTab('facturas');cmMenu(false)"><span class="cm-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4"/></svg></span><span class="cm-tx"><b>Facturas</b><small>Emitidas a este cliente</small></span></button>
+        <button class="tab-btn cm-it" data-tab="recibidas" onclick="switchTab('recibidas');cmMenu(false)"><span class="cm-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM4 9h16M9 9v11"/></svg></span><span class="cm-tx"><b>Facturas recibidas</b><small>De proveedores y albaranes</small></span></button>
+        <button class="tab-btn cm-it" data-tab="caja" onclick="switchTab('caja');cmMenu(false)"><span class="cm-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h20v12H2zM2 11h20M6 15h3"/></svg></span><span class="cm-tx"><b>Caja diaria</b><small>Arqueo de billetes y monedas</small></span></button>
+        <button class="tab-btn cm-it" data-tab="historial" onclick="switchTab('historial');cmMenu(false)"><span class="cm-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2"/></svg></span><span class="cm-tx"><b>Historial caja</b><small>Días anteriores y totales</small></span></button>
+        <button class="tab-btn cm-it" data-tab="nominas" onclick="switchTab('nominas');cmMenu(false)"><span class="cm-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span><span class="cm-tx"><b>Nóminas</b><small>Trabajadores y control horario</small></span></button>
+        <button class="tab-btn cm-it" data-tab="visitas" onclick="switchTab('visitas');cmMenu(false)"><span class="cm-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span class="cm-tx"><b>Visitas técnicas</b><small>Partes y seguimiento</small></span></button>
+        <button class="tab-btn cm-it" data-tab="tiempo" onclick="switchTab('tiempo');cmMenu(false)"><span class="cm-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2"/></svg></span><span class="cm-tx"><b>Tiempo</b><small>Horas dedicadas al cliente</small></span></button>
+        <button class="tab-btn cm-it" data-tab="diario" onclick="switchTab('diario');cmMenu(false)"><span class="cm-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5V21h16"/></svg></span><span class="cm-tx"><b>Diario</b><small>Apuntes y recordatorios</small></span></button>
+        <button class="tab-btn cm-it" data-tab="passwords" onclick="switchTab('passwords');cmMenu(false)"><span class="cm-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></svg></span><span class="cm-tx"><b>Contraseñas</b><small>Accesos guardados</small></span></button>
+      </div>
     </div>
 
     <!-- ══ CAJA ══ -->
@@ -1034,46 +1062,6 @@ table.dt tr:hover td{background:#F9F7F3;}
     </div>
 
     <!-- ══ RUTAS ══ -->
-    <div class="tab-content" id="tab-rutas" style="display:none;">
-      <div class="flex aic g2 mb2 no-print" style="flex-wrap:wrap;">
-        <div class="fld" style="min-width:160px;">
-          <label class="ts tm">Fecha de ruta</label>
-          <input type="date" id="ruta-fecha" style="border:1px solid var(--border);border-radius:6px;padding:6px 9px;font-family:inherit;font-size:13px;background:var(--bg);">
-        </div>
-        <button class="btn btn-primary btn-sm" style="margin-top:16px;" onclick="saveRuta()">Guardar ruta</button>
-        <button class="btn btn-sm" style="margin-top:16px;" onclick="initRutas()">Nueva ruta</button>
-        <button class="btn btn-sm" style="margin-top:16px;" onclick="printRuta()">Imprimir ruta</button>
-        <button class="btn btn-sm" style="margin-top:16px;" onclick="abrirEnMaps()">🗺 Ver en Google Maps</button>
-      </div>
-
-      <div class="card">
-        <div class="card-title">Datos de la ruta</div>
-        <div class="f2">
-          <div class="fld f-full"><label>Nombre / descripción de la ruta</label><input type="text" id="ruta-nombre" placeholder="Ruta zona norte, Visitas semanales..."></div>
-          <div class="fld"><label>Técnico asignado</label><input type="text" id="ruta-tecnico" placeholder="Nombre del técnico"></div>
-          <div class="fld"><label>Vehículo / Matrícula</label><input type="text" id="ruta-vehiculo" placeholder="1234 ABC"></div>
-          <div class="fld"><label>Km inicio</label><input type="number" id="ruta-km-ini" step="1" min="0" placeholder="0"></div>
-          <div class="fld"><label>Km fin</label><input type="number" id="ruta-km-fin" step="1" min="0" placeholder="0" oninput="calcKm()"></div>
-          <div class="fld"><label>Km recorridos</label><input type="number" id="ruta-km-total" readonly style="background:var(--surface2);font-weight:600;" placeholder="—"></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">📍 Paradas de la ruta</div>
-        <div id="paradas-list"></div>
-        <button class="btn btn-sm mt2 no-print" onclick="addParada()">+ Añadir parada</button>
-      </div>
-
-      <div class="card">
-        <div class="card-title">Observaciones de ruta</div>
-        <div class="fld"><textarea id="ruta-obs" rows="3" placeholder="Incidencias, desvíos, notas del técnico..."></textarea></div>
-      </div>
-
-      <div class="divider"></div>
-      <h3 style="font-size:15px;margin-bottom:.75rem;">Rutas anteriores</h3>
-      <div id="rutas-hist"></div>
-    </div>
-
     <!-- ══ NOTAS CONTABLES ══ -->
     <div class="tab-content" id="tab-notas" style="display:none;">
       <div class="flex aic g2 mb2 no-print" style="flex-wrap:wrap;">
@@ -6649,15 +6637,24 @@ function printRutaData(paradas,nombre,tecnico,fecha,km,obs){
 }
 
 // ══ SWITCH TAB (actualizado) ══
+// Menú desplegable de secciones del cliente
+function cmMenu(abrir){ const w=document.getElementById('cm-wrap'); if(!w) return; const o=abrir===undefined?!w.classList.contains('open'):!!abrir; w.classList.toggle('open',o); document.getElementById('cm-btn').setAttribute('aria-expanded',o); }
+function cmPinta(tab){
+  const it=document.querySelector('.cm-it[data-tab="'+tab+'"]'), cur=document.getElementById('cm-cur'), ic=document.getElementById('cm-cur-ic');
+  if(cur) cur.textContent=it?it.querySelector('b').textContent:(tab==='notas'?'Notas contables':'—');
+  if(ic) ic.innerHTML=it?it.querySelector('.cm-ic').innerHTML:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5"/></svg>';
+}
+document.addEventListener('click',e=>{ const w=document.getElementById('cm-wrap'); if(w&&w.classList.contains('open')&&!w.contains(e.target)) cmMenu(false); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') cmMenu(false); });
 function switchTab(tab){
   activeTab=tab;
   document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  cmPinta(tab);
   document.querySelectorAll('.tab-content').forEach(c=>c.style.display='none');
   document.getElementById('tab-'+tab).style.display='block';
   if(tab==='caja'){document.getElementById('caja-date').value=today();loadCajaForDate();}
   if(tab==='nominas') renderWorkersPanel();
   if(tab==='visitas') renderVisitas();
-  if(tab==='rutas') initRutas();
   if(tab==='diario') renderDiaryList();
   if(tab==='passwords') renderPwds();
   if(tab==='historial') loadHistorial();
