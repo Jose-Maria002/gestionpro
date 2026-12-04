@@ -1,6 +1,6 @@
 // Service worker de GestiónPro: permite instalarla como app y abrirla sin conexión.
 // Al publicar una versión nueva de index.html, sube el número de VERSION.
-const VERSION = 'gestionpro-v6';
+const VERSION = 'gestionpro-v7';
 const BASE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon.png'];
 
 self.addEventListener('install', e => {
