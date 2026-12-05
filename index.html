@@ -83,6 +83,29 @@ h1,h2,h3{font-family:'DM Serif Display',serif;font-weight:400;}
 .cm-tx{display:flex;flex-direction:column;line-height:1.25;}
 .cm-tx b{font-weight:600;font-size:13.5px;}
 .cm-tx small{font-size:11.5px;color:var(--ink3);}
+/* Pendientes del cliente */
+.pd-btn{position:relative}
+.pd-btn.hay{border-color:#d99a1e;background:#fff7e6;color:#8a5a00;font-weight:600}
+.pd-n{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;margin-left:6px;border-radius:99px;background:#d9534f;color:#fff;font-size:11px;font-weight:700}
+.pd-modal{max-width:560px!important;width:100%}
+.pd-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.pd-ico{flex:none;width:42px;height:42px;border-radius:12px;background:#fff3d6;display:flex;align-items:center;justify-content:center;font-size:21px}
+.pd-aviso{background:#fff7e6;border:1px solid #f1d49a;color:#7a5200;border-radius:10px;padding:9px 12px;font-size:13px;margin-bottom:10px}
+.pd-it{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:11px;margin-bottom:7px;background:var(--surface)}
+.pd-it:hover{border-color:#d0c5ae}
+.pd-chk{flex:none;width:22px;height:22px;margin-top:1px;border:2px solid #b9a98a;border-radius:7px;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;padding:0}
+.pd-chk:hover{border-color:var(--accent);background:rgba(30,58,95,.06)}
+.pd-tx{flex:1;min-width:0;white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.45}
+.pd-tx small{display:block;color:var(--ink3);font-size:11.5px;margin-top:2px}
+.pd-del{flex:none;border:0;background:none;color:var(--ink3);cursor:pointer;font-size:14px;padding:2px 4px;border-radius:6px}
+.pd-del:hover{color:#c0392b;background:#fbe6e4}
+.pd-vacio{text-align:center;color:var(--ink3);padding:16px 8px;font-size:13.5px}
+.pd-add{display:flex;gap:8px;margin:6px 0 10px}
+.pd-add input{flex:1}
+.pd-hechas summary{cursor:pointer;color:var(--ink3);font-size:13px;margin:4px 0}
+.pd-hechas .pd-it{opacity:.65;background:var(--bg)}
+.pd-hechas .pd-chk{background:#1f7a4d;border-color:#1f7a4d}
+.pd-hechas .pd-tx{text-decoration:line-through}
 /* Barra para volver al cliente desde Escaneo, Facturas, Clasificador… */
 .cm-bar{position:sticky;top:0;z-index:70;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-.25rem 0 1rem;padding:8px 10px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:14px;box-shadow:0 4px 14px rgba(15,23,42,.08);}
 .cm-bar[hidden]{display:none}
@@ -770,6 +793,7 @@ table.dt tr:hover td{background:#F9F7F3;}
     <div class="flex aic g3 mb2" style="flex-wrap:wrap;">
       <div class="f1"><h2 id="cl-title" style="font-size:24px;"></h2><p id="cl-sub" class="tm ts mt1"></p></div>
       <div class="btn-group no-print">
+        <button class="btn btn-sm pd-btn" id="pd-btn" onclick="pdAbrir(CID)" title="Cosas pendientes de este cliente">📌 Pendientes<span class="pd-n" id="pd-n" hidden></span></button>
         <button class="btn btn-sm btn-primary" onclick="openNota()">+ Nota contable</button>
         <button class="btn btn-sm" onclick="factNueva(CID)">+ Factura</button>
         <button class="btn btn-sm" onclick="openOp()">+ Operación</button>
@@ -5773,6 +5797,23 @@ window.efRestaurarDocsUI=()=>{
 </div>
 
 <!-- MODAL SINCRONIZACIÓN -->
+<div class="overlay hidden" id="modal-pend">
+  <div class="modal pd-modal">
+    <div class="pd-head">
+      <div class="pd-ico">📌</div>
+      <div style="flex:1;min-width:0"><h3 style="margin:0">Pendientes</h3><div class="ts tm" id="pd-cli"></div></div>
+      <button class="btn btn-sm" onclick="pdCerrar()" aria-label="Cerrar">✕</button>
+    </div>
+    <div id="pd-aviso" class="pd-aviso" hidden></div>
+    <div id="pd-lista"></div>
+    <form class="pd-add" onsubmit="pdNuevo(event)">
+      <input id="pd-txt" placeholder="Escribe algo que tengas que recordar de este cliente…" autocomplete="off">
+      <button class="btn btn-primary" type="submit">Añadir</button>
+    </form>
+    <details class="pd-hechas" id="pd-hechas"></details>
+    <div class="modal-foot"><button class="btn btn-primary" onclick="pdCerrar()">Entendido</button></div>
+  </div>
+</div>
 <div class="overlay hidden" id="modal-backup">
   <div class="modal" style="max-width:600px;">
     <h3 id="bk-title">Copia de seguridad completa</h3>
@@ -7112,7 +7153,46 @@ function openClient(id){
   renderSidebarClients();
   showView('client');
   switchTab('caja');
+  pdBoton();
+  if(pdLista(id).length) setTimeout(()=>{ if(CID===id) pdAbrir(id,true); },250); // aviso al entrar: sale mientras quede algo sin marcar
 }
+// ══ PENDIENTES DEL CLIENTE (avisos al entrar) ══
+// db.pendientes[cliente][id] = {id, txt, creado, hecho:'' | fecha}
+function pdTodos(cid){ return Object.values(((db.pendientes||{})[cid])||{}); }
+function pdLista(cid){ return pdTodos(cid).filter(x=>!x.hecho).sort((a,b)=>String(a.creado).localeCompare(String(b.creado))); }
+function pdBoton(){
+  const b=document.getElementById('pd-btn'), n=document.getElementById('pd-n'); if(!b||!CID) return;
+  const k=pdLista(CID).length; b.classList.toggle('hay',k>0); n.hidden=!k; n.textContent=k;
+}
+let PD_CID=null;
+const pdFecha=f=>{ if(!f) return ''; const d=new Date(f); return isNaN(d)?'':d.toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'}); };
+function pdAbrir(cid,auto){
+  if(!cid||!db.clients[cid]) return; PD_CID=cid;
+  document.getElementById('pd-cli').textContent=db.clients[cid].name;
+  const av=document.getElementById('pd-aviso'); const k=pdLista(cid).length;
+  av.hidden=!auto; if(auto) av.textContent=k===1?'Tienes 1 cosa pendiente con este cliente. Márcala como hecha cuando la termines; si no, te la volveré a recordar al entrar.':`Tienes ${k} cosas pendientes con este cliente. Márcalas como hechas cuando las termines; si no, te las volveré a recordar al entrar.`;
+  pdPinta(); document.getElementById('modal-pend').classList.remove('hidden');
+  if(!auto) setTimeout(()=>document.getElementById('pd-txt').focus(),60);
+}
+function pdCerrar(){ document.getElementById('modal-pend').classList.add('hidden'); PD_CID=null; }
+function pdPinta(){
+  const cid=PD_CID; if(!cid) return;
+  const pen=pdLista(cid), hechas=pdTodos(cid).filter(x=>x.hecho).sort((a,b)=>String(b.hecho).localeCompare(String(a.hecho)));
+  const it=(x,h)=>`<div class="pd-it"><button class="pd-chk" title="${h?'Volver a pendiente':'Marcar como hecho'}" onclick="pdMarca('${x.id}',${!h})">${h?'✓':''}</button><div class="pd-tx">${esc(x.txt)}<small>${h?'Hecho el '+pdFecha(x.hecho):'Anotado el '+pdFecha(x.creado)}</small></div><button class="pd-del" title="Borrar" onclick="pdBorra('${x.id}')">✕</button></div>`;
+  document.getElementById('pd-lista').innerHTML=pen.length?pen.map(x=>it(x,false)).join(''):'<div class="pd-vacio">🎉 No tienes nada pendiente con este cliente.</div>';
+  const hd=document.getElementById('pd-hechas'); hd.hidden=!hechas.length;
+  hd.innerHTML=hechas.length?`<summary>Hechas (${hechas.length})</summary>`+hechas.slice(0,30).map(x=>it(x,true)).join(''):'';
+  pdBoton();
+}
+function pdNuevo(e){
+  e.preventDefault(); const i=document.getElementById('pd-txt'), t=i.value.trim(); if(!t||!PD_CID) return;
+  if(!db.pendientes) db.pendientes={}; if(!db.pendientes[PD_CID]) db.pendientes[PD_CID]={};
+  const id=uid(); db.pendientes[PD_CID][id]={id,txt:t.slice(0,1000),creado:new Date().toISOString(),hecho:''};
+  i.value=''; saveDB(); pdPinta(); i.focus();
+}
+function pdMarca(id,hecho){ const x=((db.pendientes||{})[PD_CID]||{})[id]; if(!x) return; x.hecho=hecho?new Date().toISOString():''; saveDB(); pdPinta(); if(hecho) toast('✓ Marcado como hecho'); }
+function pdBorra(id){ const m=(db.pendientes||{})[PD_CID]; if(!m||!m[id]) return; if(!confirm('¿Borrar «'+m[id].txt.slice(0,60)+'»?')) return; delete m[id]; saveDB(); pdPinta(); }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&PD_CID) pdCerrar(); });
 
 // ══ VIEWS ══
 function showView(view){
@@ -7686,7 +7766,7 @@ function setSyncStatus(msg, ok){
 // ══════════════════════════════════════════════════
 const SYNC_LS='gestionpro_sync_v1';
 const SYNC_D1=['clients','cajas','facturas','recibidas','albaranes','ratios'];
-const SYNC_D2=['horarios','diarios','passwords','workers','nominas','visitas','rutas','notas','operaciones','tareas'];
+const SYNC_D2=['pendientes','horarios','diarios','passwords','workers','nominas','visitas','rutas','notas','operaciones','tareas'];
 const SYNC_SKIP=['timer']; // se trata aparte
 let SYNC={ url:'', clave:'', equipo:'', v:0, base:{}, last:'' };
 let syncBusy=false, syncAgain=false, syncTimer=null, syncPendingRefresh=false, syncErrorShown=false;
@@ -9411,7 +9491,7 @@ window.escanBridge={
 };
 // ══ COPIAS DE SEGURIDAD ══
 const BK_D1=['clients','cajas','facturas','recibidas','albaranes','ratios'];
-const BK_D2=['horarios','diarios','passwords','workers','nominas','visitas','rutas','notas','operaciones','tareas'];
+const BK_D2=['pendientes','horarios','diarios','passwords','workers','nominas','visitas','rutas','notas','operaciones','tareas'];
 function bkResumen(d){
   const n=k=>Object.keys(d?.[k]||{}).length;
   const n2=k=>Object.values(d?.[k]||{}).reduce((s,m)=>s+Object.keys(m||{}).length,0);
