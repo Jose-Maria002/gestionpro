@@ -2323,6 +2323,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--navy)}
         <tr><td>Plantilla media (trabajadores)</td><td class="r"><input type="text" id="empN"></td><td class="r"><input type="text" id="empP"></td></tr>
       </table></div>
       <div class="row" style="margin-top:12px">
+        <label class="sm">Modelo de cuentas&nbsp;<select id="modeloD" data-modelo><option value="normal">Normal</option><option value="abreviado">Abreviado</option><option value="pymes">PYMES</option></select></label>
         <label class="sm">Forma jurídica&nbsp;<select id="forma"><option value="SL">S.L.</option><option value="SA">S.A.</option><option value="otra">Otra (autónomo, CB…)</option></select></label>
         <label class="sm">Días del ejercicio&nbsp;<input type="number" id="dias" style="width:80px"></label>
         <label class="sm">IVA medio para cobros/pagos&nbsp;<input type="number" id="iva" style="width:70px"> %</label>
@@ -2933,21 +2934,46 @@ function demoAcc(f){
 
 /* ================== formularios ================== */
 function hintOf(l){if(!l.m)return '';return l.m}
+// Modelo de cuentas anuales del cliente. El de PYMES no tiene activos/pasivos mantenidos para la venta,
+// ajustes por cambios de valor ni otros instrumentos de patrimonio neto; la numeración se recalcula sola.
+const MODELOS={normal:'Normal',abreviado:'Abreviado',pymes:'PYMES'};
+const NO_PYMES=['B1','C1','AJ','PN9'];
+const modelo=()=>C().modelo||'abreviado';
+function visible(l){if(modelo()!=='pymes'||!NO_PYMES.includes(l.id))return true;return !!(val(l.id,'n')||val(l.id,'p'))}
+const NUMR=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+let TIT={};
+function calcTitulos(){
+  TIT={};[...BAL_A,...BAL_P].forEach(par=>{if(!par.sum||par.lv===-1)return;let n=0;
+    par.sum.forEach(id=>{const l=BYID[id];if(!visible(l))return;n++;
+      const rom=(par.lv===0&&l.lv===1)||par.id==='FP';
+      if(par.lv===0&&/^A-\d\)/.test(l.t))return;
+      TIT[id]=l.t.replace(/^([IVX]+\.|\d+\.)\s*/,(rom?NUMR[n-1]:n)+'. ')})});
+  // en PYMES, «Subvenciones» pasa a ser A-2)
+  if(modelo()==='pymes'&&!visible(BYID.AJ))TIT.SUB=BYID.SUB.t.replace('A-3)','A-2)');
+}
+const tit=l=>TIT[l.id]||l.t;
+function modeloSel(id){return `<label class="sm">Modelo&nbsp;<select id="${id}" data-modelo>${Object.entries(MODELOS).map(([k,v])=>`<option value="${k}" ${modelo()===k?'selected':''}>${v}</option>`).join('')}</select></label>`}
+const NOTA_MOD={normal:'Modelo normal: el oficial desglosa más cada epígrafe; aquí basta con el total de cada uno (los desgloses que ves son los que usan los ratios). En la cuenta de resultados la numeración oficial del modelo normal no coincide del todo con la de aquí: guíate por el nombre de cada partida.',
+ abreviado:'Modelo abreviado: mismos epígrafes y numeración que el oficial.',
+ pymes:'Modelo PYMES: se ocultan los epígrafes que no existen en él y se renumeran los demás como en el oficial.'};
 function formRows(list,isPyg){
   const c=C();let h='';
+  calcTitulos();
   for(const l of list){
+    if(!visible(l))continue;
     const cls=l.lv===-1||l.tot?'lt':l.sum?'l0':('l'+(l.lv??1));
-    if(l.sum){h+=`<tr class="${cls}"><td>${esc(l.t)}</td><td></td><td class="r">${num(val(l.id,'n'))}</td><td class="r">${num(val(l.id,'p'))}</td></tr>`;continue}
+    if(l.sum){h+=`<tr class="${cls}"><td>${esc(tit(l))}</td><td></td><td class="r">${num(val(l.id,'n'))}</td><td class="r">${num(val(l.id,'p'))}</td></tr>`;continue}
     const inp=col=>{const x=c.cols[col].v[l.id];return `<input type="text" data-l="${l.id}" data-c="${col}" value="${x?num(x):''}">`};
-    h+=`<tr class="${cls}"><td>${esc(l.t)}</td><td class="hint">${esc(hintOf(l))}</td><td class="r">${inp('n')}</td><td class="r">${inp('p')}</td></tr>`;
+    h+=`<tr class="${cls}"><td>${esc(tit(l))}</td><td class="hint">${esc(hintOf(l))}</td><td class="r">${inp('n')}</td><td class="r">${inp('p')}</td></tr>`;
   }
   return h;
 }
 function renderForms(){
   const y=+C().year||'';
   const head=`<tr><th>Epígrafe</th><th>Cuentas PGC</th><th class="r">${y} (N)</th><th class="r">${y?y-1:''} (N-1)</th></tr>`;
-  $('#balForm').innerHTML=`<table class="f">${head}<tr class="sec"><td colspan="4">ACTIVO</td></tr>${formRows(BAL_A)}<tr class="sec"><td colspan="4">PATRIMONIO NETO Y PASIVO</td></tr>${formRows(BAL_P)}</table><div id="cuadre"></div>`;
-  $('#pygForm').innerHTML=`<table class="f">${head}${formRows(PYG,1)}</table>`;
+  const cab=`<div class="row" style="margin:0 0 10px">${modeloSel('mod_'+Math.random().toString(36).slice(2,7))}<span class="xs mut" style="flex:1;min-width:220px">${NOTA_MOD[modelo()]}</span></div>`;
+  $('#balForm').innerHTML=cab+`<table class="f">${head}<tr class="sec"><td colspan="4">ACTIVO</td></tr>${formRows(BAL_A)}<tr class="sec"><td colspan="4">PATRIMONIO NETO Y PASIVO</td></tr>${formRows(BAL_P)}</table><div id="cuadre"></div>`;
+  $('#pygForm').innerHTML=cab+`<table class="f">${head}${formRows(PYG,1)}</table>`;
   $$('.f input[data-l]').forEach(i=>i.onchange=()=>{
     const l=BYID[i.dataset.l],col=i.dataset.c;let x=pnum(i.value);
     if(x!=null&&l.neg&&x>0){x=-x;toast('Partida que resta: guardada en negativo')}
@@ -3011,7 +3037,7 @@ function renderTrab(){
 }
 function stmtTable(list,a,p,base){
   const y=C().year,pd=hasData('p');
-  return `<table><tr><th>Epígrafe</th><th class="r">${y}</th><th class="r">%</th>${pd?`<th class="r">${y-1}</th><th class="r">%</th><th class="r">Var.</th>`:''}</tr>${list.filter(l=>l.sum||val(l.id,'n')||(pd&&val(l.id,'p'))).map(l=>{const v=val(l.id,'n'),vp=pd?val(l.id,'p'):0,bold=l.sum||l.tot;const pc=(x,b)=>b?nf(x/b*100,1):'';return `<tr${bold?' style="font-weight:700"':''}><td style="padding-left:${8+Math.max(0,(l.lv??(l.tot?0:1)))*12}px">${esc(l.t)}</td><td class="r">${eur(v)}</td><td class="r xs">${pc(v,base.n)}</td>${pd?`<td class="r">${eur(vp)}</td><td class="r xs">${pc(vp,base.p)}</td><td class="r xs">${vp?((v-vp)/Math.abs(vp)>=0?'+':'')+nf((v-vp)/Math.abs(vp)*100,1)+' %':''}</td>`:''}</tr>`}).join('')}</table>`;
+  return `<table><tr><th>Epígrafe</th><th class="r">${y}</th><th class="r">%</th>${pd?`<th class="r">${y-1}</th><th class="r">%</th><th class="r">Var.</th>`:''}</tr>${(calcTitulos(),list).filter(l=>l.sum||val(l.id,'n')||(pd&&val(l.id,'p'))).map(l=>{const v=val(l.id,'n'),vp=pd?val(l.id,'p'):0,bold=l.sum||l.tot;const pc=(x,b)=>b?nf(x/b*100,1):'';return `<tr${bold?' style="font-weight:700"':''}><td style="padding-left:${8+Math.max(0,(l.lv??(l.tot?0:1)))*12}px">${esc(tit(l))}</td><td class="r">${eur(v)}</td><td class="r xs">${pc(v,base.n)}</td>${pd?`<td class="r">${eur(vp)}</td><td class="r xs">${pc(vp,base.p)}</td><td class="r xs">${vp?((v-vp)/Math.abs(vp)>=0?'+':'')+nf((v-vp)/Math.abs(vp)*100,1)+' %':''}</td>`:''}</tr>`}).join('')}</table>`;
 }
 function renderComp(){
   const K=calcAll(),el=$('#repC');if(!K.a){el.innerHTML='<div class="card empty">Sin datos del ejercicio N.</div>';return}
@@ -3045,7 +3071,7 @@ function renderComp(){
 function renderHead(){
   if(BR){$('#cliSel').innerHTML=BR.clients().map(c=>`<option value="${esc(c.id)}" ${c.id===DB.cur?'selected':''}>${esc(c.nombre)}${DB.cli[c.id]&&(hasDataOf(DB.cli[c.id]))?' ●':''}</option>`).join('');}
   else $('#cliSel').innerHTML=Object.entries(DB.cli).sort((a,b)=>a[1].name.localeCompare(b[1].name)).map(([id,c])=>`<option value="${id}" ${id===DB.cur?'selected':''}>${esc(c.name)}</option>`).join('');
-  const c=C();if(!c)return;$('#yearIn').value=c.year;$('#empN').value=c.cols.n.emp||'';$('#empP').value=c.cols.p.emp||'';$('#forma').value=c.forma||'SL';$('#dias').value=c.dias||365;$('#iva').value=c.iva??21;$('#umb').value=c.umb||'vig';$('#notas').value=c.notas||'';
+  const c=C();if(!c)return;$('#yearIn').value=c.year;$('#empN').value=c.cols.n.emp||'';$('#empP').value=c.cols.p.emp||'';$('#forma').value=c.forma||'SL';$('#modeloD').value=c.modelo||'abreviado';$('#dias').value=c.dias||365;$('#iva').value=c.iva??21;$('#umb').value=c.umb||'vig';$('#notas').value=c.notas||'';
   $('#logoTop').innerHTML=DB.logo?`<img class="logo" src="${DB.logo}" alt="Logo">`:LOGO_SVG;
 }
 function render(){renderHead();renderEstado();showImpRes($('#impCol').value);
@@ -3061,6 +3087,7 @@ $('#yearIn').onchange=e=>{C().year=+e.target.value||C().year;save();render()};
 $('#empN').onchange=e=>{C().cols.n.emp=e.target.value;save();renderEstado()};
 $('#empP').onchange=e=>{C().cols.p.emp=e.target.value;save();renderEstado()};
 $('#forma').onchange=e=>{C().forma=e.target.value;save()};
+document.addEventListener('change',e=>{if(!e.target.matches('[data-modelo]'))return;C().modelo=e.target.value;save();render();if(TAB==='datos')toast('Modelo '+MODELOS[e.target.value]+' guardado para este cliente')});
 $('#dias').onchange=e=>{C().dias=+e.target.value||365;save()};
 $('#iva').onchange=e=>{C().iva=+e.target.value;save()};
 $('#umb').onchange=e=>{C().umb=e.target.value;save()};
