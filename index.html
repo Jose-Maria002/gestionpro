@@ -3442,7 +3442,7 @@ function gridToMovs(){
   return out;
 }
 const RD=/^(\d{1,2}[\/\-.]\d{1,2}(?:[\/\-.]\d{2,4})?|\d{4}-\d{2}-\d{2}|\d{1,2}[ \-]?(?:ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)[a-z]*\.?(?:[ \-]?\d{2,4})?)(?=\s|$)/i;
-const RA=/(?:^|\s)([-−+]?\d{1,3}(?:\.\d{3})+,\d{2}-?|[-−+]?\d+,\d{2}-?)(?=\s|$)/g;
+const RA=/(?:^|\s)([-−+]?\d{1,3}(?:\.\d{3})+,\d{1,2}-?|[-−+]?\d+,\d{1,2}-?)(?=\s|$)/g;
 function parseLines(lines,k){
   const yh=yearHint(lines.join(' '));const out=[];let ini=null,last=null;
   for(const raw of lines){
@@ -3451,7 +3451,7 @@ function parseLines(lines,k){
     if(!md){
       const am=[...t.matchAll(RA)];
       if(/saldo (anterior|inicial)|saldo a /.test(n)&&am.length&&ini==null&&!out.length){ini=pNum(am[am.length-1][1]);continue}
-      if(last&&!am.length&&t.length<90&&!/pagina|saldo|total|^fecha|^f\. |concepto/.test(n))last.concepto+=' '+t;
+      if(last&&!am.length&&t.length<90&&!/pagina|saldo|total|^fecha|^f\. |concepto|^\d+ ?\d* ?\/ ?\d*$|^movimientos$|^titular |^cuenta |^divisa |^periodo /.test(n))last.concepto+=' '+t;
       continue;
     }
     const f=pDate(md[1],yh);if(!f)continue;
@@ -3464,6 +3464,7 @@ function parseLines(lines,k){
     if(cands.length===2&&C(pNum(a[1]))===0)a=cands[0];
     let con=rest.slice(0,(cands.length===2&&a===cands[1]?cands[0]:a).index).trim();
     if(!fv){const mv=con.match(/\s(\d{1,2}[\/\-.]\d{1,2}(?:[\/\-.]\d{2,4})?)$/);if(mv){fv=pDate(mv[1],yh);con=con.slice(0,mv.index).trim()}}
+    if(k==='banco')con=con.replace(/^0\d{3,5}\s+/,'');
     let asi='';if(k==='mayor'){const ma=con.match(/^(\d{1,7})\s+/);if(ma){asi=ma[1];con=con.slice(ma[0].length)}}
     if(/saldo anterior|suma y sigue/.test(norm(con))){if(ini==null&&!out.length)ini=pNum((sal||a)[1]);continue}
     last={fecha:f,fvalor:fv,concepto:con,importe:pNum(a[1]),saldo:sal?pNum(sal[1]):null,asiento:asi,inc:true};out.push(last);
@@ -3493,8 +3494,23 @@ async function pdfLines(buf){
   for(let p=1;p<=pdf.numPages;p++){
     const tc=await (await pdf.getPage(p)).getTextContent();
     const it=tc.items.filter(i=>i.str&&i.str.trim()).map(i=>({x:i.transform[4],y:i.transform[5],s:i.str})).sort((a,b)=>b.y-a.y||a.x-b.x);
-    let row=[],y=null;const flush=()=>{if(row.length){row.sort((a,b)=>a.x-b.x);lines.push(row.map(r=>r.s).join(' '))}row=[]};
+    const R=[];let row=[],y=null;const flush=()=>{if(row.length){row.sort((a,b)=>a.x-b.x);R.push({y,t:row.map(r=>r.s).join(' ')})}row=[]};
     for(const i of it){if(y==null||Math.abs(i.y-y)>3){flush();y=i.y}row.push(i)}flush();
+    /* bancos (p. ej. BBVA) que centran la fila: parte del concepto va ENCIMA de la línea con la fecha.
+       Cada línea suelta se asigna a la fila con fecha más cercana en altura. */
+    const D=R.filter(r=>RD.test(r.t.trim()));
+    const gaps=D.slice(1).map((r,i)=>D[i].y-r.y).filter(g=>g>0).sort((a,b)=>a-b),gm=gaps.length?gaps[gaps.length>>1]:0;
+    if(D.length>1&&gm>0){
+      const own=new Map(D.map(d=>[d,[]])),pre=[],post=[];
+      for(const r of R){if(own.has(r))continue;let best=null,bd=1e9;for(const d of D){const dd=Math.abs(d.y-r.y)-(r.y<d.y?0.01:0);if(dd<bd){bd=dd;best=d}}
+        if(best&&bd<=gm*0.6)own.get(best).push(r);else (r.y>D[0].y?pre:post).push(r)}
+      lines.push(...pre.map(r=>r.t));
+      for(const d of D){const o=own.get(d),up=o.filter(r=>r.y>d.y).map(r=>r.t).join(' ');let t=d.t.trim();
+        if(up){const m1=t.match(RD),r1=t.slice(m1[0].length).trimStart(),m2=r1.match(RD),r2_=m2?r1.slice(m2[0].length).trimStart():r1,mc=r2_.match(/^0\d{3,5}(?=\s|$)/);
+          const head=t.slice(0,t.length-r2_.length)+(mc?mc[0]:''),tail=r2_.slice(mc?mc[0].length:0);t=head.trimEnd()+' '+up+' '+tail.trimStart()}
+        lines.push(t,...o.filter(r=>r.y<d.y).map(r=>r.t))}
+      lines.push(...post.map(r=>r.t));
+    }else lines.push(...R.map(r=>r.t));
   }
   return lines;
 }
