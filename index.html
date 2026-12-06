@@ -3613,13 +3613,16 @@ function commitW(){
     S.conc[W.banco]={archivo:W.archivo||'Texto pegado',cargado:today(),desde:cd,hasta:ch,tol:S.conc[W.banco]?.tol??4,saldoIni:W.ini,
       ledger:I.map(m=>({id:uid(),fecha:m.fecha,asiento:m.asiento||'',concepto:m.concepto,importe:m.importe,saldo:m.saldo,excl:EX.test(norm(m.concepto))}))};
     if(W.grid)S.mapeos[W.banco+'|mayor']={sig:W.sig,map:W.map};
-    save();const b=W.banco;closeM();U.banco=b;U.tab='conc';render();toast(`Mayor cargado: ${I.length} apuntes.`,1);return;
+    const cfx=S.conc[W.banco],inv=signoMayor(W.banco,cfx.ledger);if(inv)cfx.ledger.forEach(l=>{l.importe=-l.importe;if(l.saldo!=null)l.saldo=-l.saldo});
+    const nm=marcaCasados(W.banco);
+    save();const b=W.banco;closeM();U.banco=b;U.tab='conc';render();toast(`Mayor cargado: ${I.length} apuntes${inv?' (signos corregidos)':''} · ${nm} movimientos marcados como contabilizados.`,1);return;
   }
   const dup=dedupe(W.banco,I),s=I.reduce((a,m)=>a+C(m.importe),0);
   const e={id:uid(),banco:W.banco,archivo:W.archivo||'Texto pegado',desde:W.desde,hasta:W.hasta,saldoIni:W.ini,saldoFin:W.fin,n:I.length,dups:dup.filter(Boolean).length,suma:s,conSaldo:I.every(m=>m.saldo!=null),cuadreDif:W.ini!=null&&W.fin!=null?(C(W.fin)-C(W.ini)-s)/100:null,importado:today(),seq:S.seq++};
   S.extractos.push(e);
   I.forEach((m,i)=>{if(!dup[i])S.movs.push({id:uid(),banco:W.banco,ext:e.id,i,fecha:m.fecha,fvalor:m.fvalor||null,concepto:m.concepto,importe:m.importe,saldo:m.saldo,contab:false,asiento:''})});
   if(W.grid)S.mapeos[W.banco+'|banco']={sig:W.sig,map:W.map};
+  if(S.conc[W.banco])marcaCasados(W.banco);
   save();const b=W.banco;closeM();U.banco=b;U.tab='movs';U.desde=U.hasta=U.q='';U.estado='todos';render();
   const a=A(b),nuevos=a.inc.filter(x=>x.g&&x.hasta>=e.desde&&x.desde<=addDays(e.hasta,1)).length;
   toast(`${I.length-e.dups} movimientos importados${e.dups?` · ${e.dups} repetidos omitidos`:''}${nuevos?` · ${nuevos} descuadre${nuevos>1?'s':''} a revisar`:''}`,1);
@@ -3638,6 +3641,8 @@ function conciliar(b){
   const pares=[],grupos=[];
   for(const pass of [0,1])for(const x of B){if(x.u)continue;let best=null,bd=1e9;for(const y of idx[x.c]||[]){if(y.u)continue;const d=Math.abs(x.d-y.d);if(pass===0?d!==0:d>tol)continue;if(d<bd){bd=d;best=y}}if(best){x.u=best.u=1;pares.push({b:x.m,l:best.l,d:bd})}}
   for(const y of Lg){if(y.u)continue;const cd=B.filter(x=>!x.u&&Math.sign(x.c)===Math.sign(y.c)&&Math.abs(x.d-y.d)<=tol).sort((p,q)=>Math.abs(p.d-y.d)-Math.abs(q.d-y.d)).slice(0,14);const s=subset(cd.map(x=>x.c),y.c,5);if(s){s.forEach(i=>cd[i].u=1);y.u=1;grupos.push({b:s.map(i=>cd[i].m),l:[y.l]})}}
+  {const W2=Math.max(45,tol),cand=[];for(const x of B){if(x.u)continue;for(const y of idx[x.c]||[]){if(y.u)continue;const d=Math.abs(x.d-y.d);if(d<=W2)cand.push([d,x,y])}}
+   cand.sort((p,q)=>p[0]-q[0]);for(const [d,x,y] of cand){if(x.u||y.u)continue;x.u=y.u=1;pares.push({b:x.m,l:y.l,d})}}
   for(const x of B){if(x.u)continue;const cd=Lg.filter(y=>!y.u&&Math.sign(y.c)===Math.sign(x.c)&&Math.abs(x.d-y.d)<=tol).sort((p,q)=>Math.abs(p.d-x.d)-Math.abs(q.d-x.d)).slice(0,14);const s=subset(cd.map(y=>y.c),x.c,5);if(s){s.forEach(i=>cd[i].u=1);x.u=1;grupos.push({b:[x.m],l:s.map(i=>cd[i].l)})}}
   const pend=B.filter(x=>!x.u).map(x=>x.m),solo=Lg.filter(y=>!y.u).map(y=>y.l);
   const lb=[...all].reverse().find(m=>m.fecha<=has&&m.saldo!=null);
@@ -3645,6 +3650,14 @@ function conciliar(b){
   const sL=ls?ls.saldo:(cf.saldoIni!=null||led.length?r2((cf.saldoIni||0)+sum(led)):null);
   return {pares,grupos,pend,solo,sB:lb?lb.saldo:null,sL,excl:cf.ledger.filter(l=>l.excl).length,tol,des,has};
 }
+
+function marcaCasados(b){const r=conciliar(b);if(!r)return 0;let n=0;
+  r.pares.forEach(p=>{if(!p.b.contab)n++;p.b.contab=true;if(!p.b.asiento&&p.l.asiento)p.b.asiento=p.l.asiento});
+  r.grupos.forEach(g=>{const as=g.l.map(l=>l.asiento).filter(Boolean).join('+');g.b.forEach(m=>{if(!m.contab)n++;m.contab=true;if(!m.asiento&&as)m.asiento=as})});
+  return n}
+/* si el mayor viene con los signos al revés (haber positivo), lo detecto comparando con el banco */
+function signoMayor(b,led){const bs=new Set(),ba=new Set();A(b).L.forEach(m=>{bs.add(C(m.importe));ba.add(Math.abs(C(m.importe)))});
+  let ok=0,inv=0;led.forEach(l=>{const c=C(l.importe);if(bs.has(c))ok++;else if(bs.has(-c))inv++});return inv>=3&&inv>ok*2}
 
 /* ---------- pintado ---------- */
 function render(){
@@ -3789,10 +3802,7 @@ document.addEventListener('click',e=>{
   else if(act==='covGo'){const k=t.dataset.k;U.desde=k+'-01';U.hasta=k+'-'+lastDay(+k.slice(0,4),+k.slice(5,7));U.tab='movs';U.estado='todos';U.q='';renderMain()}
   else if(act==='incGo'){const it=A(U.banco).inc[+t.dataset.i];U.desde=addDays(it.desde,-2);U.hasta=addDays(it.hasta,2);U.tab='movs';U.estado='todos';U.q='';renderMain()}
   else if(act==='concDel')ask('Quitar mayor','Se quitará el mayor cargado de este banco. Las marcas de contabilizado se mantienen.',()=>{snap();delete S.conc[U.banco];save();render();toast('Mayor quitado.',1)})
-  else if(act==='concMark'){const r=conciliar(U.banco);snap();let n=0;
-    r.pares.forEach(p=>{if(!p.b.contab)n++;p.b.contab=true;if(!p.b.asiento&&p.l.asiento)p.b.asiento=p.l.asiento});
-    r.grupos.forEach(g=>{const as=g.l.map(l=>l.asiento).filter(Boolean).join('+');g.b.forEach(m=>{if(!m.contab)n++;m.contab=true;if(!m.asiento&&as)m.asiento=as})});
-    save();render();toast(`${n} movimientos marcados como contabilizados.`,1)}
+  else if(act==='concMark'){snap();const n=marcaCasados(U.banco);save();render();toast(`${n} movimientos marcados como contabilizados.`,1)}
   else if(act==='concPrint'){const b=banco(U.banco),cf=S.conc[U.banco],r=conciliar(U.banco),dif=r.sB!=null&&r.sL!=null?r2(r.sB-r.sL):null;
     const tb=(h,rows)=>`<table><thead><tr>${h.map(x=>`<th${/Importe|Saldo/.test(x)?' class="num"':''}>${x}</th>`).join('')}</tr></thead><tbody>${rows.join('')||`<tr><td colspan="${h.length}">Ninguno</td></tr>`}</tbody></table>`;
     $('#printArea').innerHTML=`<div class="rh"><img src="${$('#logoImg').src}" alt="JMLS"><div><h2>Comprobación banco – contabilidad</h2>${esc(b.nombre)}${b.empresa?' · '+esc(b.empresa):''}${b.cuenta?' · cuenta '+esc(b.cuenta):''}<br>Periodo ${fD(r.des)} – ${fD(r.has)} · emitido el ${fD(today())}</div></div>
@@ -3840,7 +3850,9 @@ render();
 /* ---------- órdenes de GestiónPro ---------- */
 const normE=x=>norm(x).replace(/[.,]/g,'').replace(/\b(sl|sa|slu|sociedad limitada|sociedad anonima)\b/g,'').trim();
 window.exOpen=emp=>{if(emp){const n=normE(emp);const b=S.bancos.filter(x=>normE(x.empresa)===n).sort((a,c)=>a.nombre.localeCompare(c.nombre))[0];U.banco=b?b.id:null;U.tab='movs';U.filtroEmp=b?'':emp}render();window.scrollTo(0,0)};
-window.exRefresh=()=>{if(!BR)return;cargaS();render()};
+function autoMarca(){let ch=0;try{memo=new Map();S.bancos.forEach(b=>{const cf=S.conc[b.id];if(cf&&!cf.auto2){if(cf.ledger&&signoMayor(b.id,cf.ledger))cf.ledger.forEach(l=>{l.importe=-l.importe;if(l.saldo!=null)l.saldo=-l.saldo});marcaCasados(b.id);cf.auto2=1;ch=1}});if(ch){save();render()}}catch(e){console.warn(e)}}
+autoMarca();
+window.exRefresh=()=>{if(!BR)return;cargaS();autoMarca();render()};
 window.exReady=true;
 if(MIGRADO)setTimeout(()=>toast('He traído a GestiónPro los bancos que tenías en la app de extractos de este ordenador.'),600);
 }
