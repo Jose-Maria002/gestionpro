@@ -3356,6 +3356,7 @@ function cargaS(){
 }
 cargaS();
 if(BR){document.documentElement.classList.add('emb');const st=document.createElement('style');st.textContent=`.emb .sb-head,.emb .sb-foot{display:none}
+@media(min-width:861px){.emb #sidebar{width:200px}.emb #main{padding-left:1.2rem;padding-right:1.2rem}.emb td.cc{max-width:1px;width:100%}.emb th,.emb td{padding-left:7px;padding-right:7px}.emb .tile b{white-space:normal;font-size:16.5px}}
 @media(max-width:860px){.emb #sidebar{padding:8px 8px 4px}.emb .sb-sec{display:flex;gap:6px;overflow-x:auto;align-items:center;padding:0 0 6px;margin:0;-webkit-overflow-scrolling:touch}.emb .sb-lbl,.emb .sb-grp{display:none}.emb #side{display:flex;gap:6px}.emb .sb-btn,.emb .cl-item,.emb .sb-add{white-space:nowrap;width:auto;flex:none;margin:0}}`;document.head.appendChild(st)}
 const U={banco:null,tab:'movs',q:'',desde:'',hasta:'',estado:'todos'};
 try{const u=JSON.parse(localStorage.getItem(KEY+'_ui'));if(u){U.banco=u.banco;U.tab=u.tab||'movs'}}catch(e){}
