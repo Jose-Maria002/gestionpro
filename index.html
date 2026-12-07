@@ -610,7 +610,7 @@ function gpLockOlvido(){
       </button>
       <div id="sync-status\" style="font-size:10px;color:rgba(255,255,255,.35);padding:4px 9px;min-height:16px;"></div>
     </div>
-    <p>PGC España · Guardado automático</p>
+    <p>PGC España · Guardado automático · <b style="color:rgba(255,255,255,.55)">versión 31</b></p>
   </div>
 </div>
 
@@ -3963,7 +3963,7 @@ render();
 /* ---------- órdenes de GestiónPro ---------- */
 const normE=x=>norm(x).replace(/[.,]/g,'').replace(/\b(sl|sa|slu|sociedad limitada|sociedad anonima)\b/g,'').trim();
 window.exOpen=emp=>{if(emp){const n=normE(emp);const b=S.bancos.filter(x=>normE(x.empresa)===n).sort((a,c)=>a.nombre.localeCompare(c.nombre))[0];U.banco=b?b.id:null;U.tab='movs';U.filtroEmp=b?'':emp}autoMarca();render();window.scrollTo(0,0)};
-function autoMarca(){let ch=0;try{memo=new Map();S.bancos.forEach(b=>{const cf=S.conc[b.id];if(cf&&cf.ledger&&cf.ledger.length&&!cf.auto3){const l0=cf.ledger[0];if(l0.saldo!=null&&C(l0.importe)>0&&C(l0.saldo)===-C(l0.importe)){l0.importe=-l0.importe;cf.auto2=0}cf.auto3=1;ch=1}
+function autoMarca(){let ch=0;try{memo=new Map();S.bancos.forEach(b=>{const cf=S.conc[b.id];if(cf&&cf.ledger&&cf.ledger.length){const l0=cf.ledger.slice().sort((a,c)=>a.fecha<c.fecha?-1:a.fecha>c.fecha?1:0)[0];if(l0.saldo!=null&&C(l0.importe)>0&&C(l0.saldo)===-C(l0.importe)){l0.importe=-l0.importe;cf.auto2=0;ch=1}}
   if(cf&&!cf.auto2){if(cf.ledger&&signoMayor(b.id,cf.ledger))cf.ledger.forEach(l=>{l.importe=-l.importe;if(l.saldo!=null)l.saldo=-l.saldo});marcaCasados(b.id);cf.auto2=1;ch=1}});if(ch){save();render()}}catch(e){console.warn(e)}}
 autoMarca();
 window.exRefresh=()=>{if(!BR)return;cargaS();autoMarca();render()};
