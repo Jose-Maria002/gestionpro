@@ -610,7 +610,7 @@ function gpLockOlvido(){
       </button>
       <div id="sync-status\" style="font-size:10px;color:rgba(255,255,255,.35);padding:4px 9px;min-height:16px;"></div>
     </div>
-    <p>PGC España · Guardado automático · <b style="color:rgba(255,255,255,.55)">versión 31</b></p>
+    <p>PGC España · Guardado automático · <b style="color:rgba(255,255,255,.55)">versión 32</b></p>
   </div>
 </div>
 
@@ -2091,6 +2091,13 @@ async function pdfBlob(inv){
   const host=$('#printHost'); host.innerHTML=sheetHTML(inv);
   try{ await document.fonts.ready; }catch(e){}
   const img=host.querySelector('img'); if(img && !img.complete) await new Promise(r=>{img.onload=img.onerror=r;});
+  /* html2canvas recorta los logos SVG (sale solo un cuadrado de color): los paso antes a PNG */
+  for(const im of host.querySelectorAll('img')){ if(!/^data:image\/svg/i.test(im.src)) continue;
+    try{ const o=new Image(); await new Promise((ok,ko)=>{o.onload=ok;o.onerror=ko;o.src=im.src;});
+      const w=o.naturalWidth||200,h=o.naturalHeight||200,k=800/Math.max(w,h),cv=document.createElement('canvas');
+      cv.width=Math.round(w*k); cv.height=Math.round(h*k); cv.getContext('2d').drawImage(o,0,0,cv.width,cv.height);
+      im.src=cv.toDataURL('image/png'); await new Promise(r=>{ if(im.complete) r(); else im.onload=im.onerror=r; });
+    }catch(e){} }
   const canvas=await html2canvas(host.firstElementChild,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false});
   host.innerHTML='';
   const {jsPDF}=window.jspdf; const pdf=new jsPDF({unit:'mm',format:'a4',compress:true});
