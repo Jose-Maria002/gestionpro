@@ -3522,7 +3522,9 @@ function parseLines(lines,k){
   const yh=yearHint(lines.join(' '));const out=[];let ini=null,last=null;
   for(const raw of lines){
     const t=String(raw).replace(/€|\bEUR\b/g,' ').replace(/\s+/g,' ').trim();if(!t)continue;const n=norm(t);
-    const md=t.match(RD);
+    let md=t.match(RD),pre='';
+    /* mayores que empiezan por el nº de asiento: «3118 05/11/2026 3118 Cobro…» */
+    if(!md){const mp=t.match(/^(\d{1,7})\s+/);if(mp){const m2=t.slice(mp[0].length).match(RD);if(m2){pre=mp[1];md={0:mp[0]+m2[0],1:m2[1]}}}}
     if(!md){
       const am=[...t.matchAll(RA)];
       if(/saldo (anterior|inicial)|saldo a /.test(n)&&am.length&&ini==null&&!out.length){ini=pNum(am[am.length-1][1]);continue}
@@ -3540,7 +3542,7 @@ function parseLines(lines,k){
     let con=rest.slice(0,(cands.length===2&&a===cands[1]?cands[0]:a).index).trim();
     if(!fv){const mv=con.match(/\s(\d{1,2}[\/\-.]\d{1,2}(?:[\/\-.]\d{2,4})?)$/);if(mv){fv=pDate(mv[1],yh);con=con.slice(0,mv.index).trim()}}
     if(k==='banco')con=con.replace(/^0\d{3,5}\s+/,'');
-    let asi='';if(k==='mayor'){const ma=con.match(/^(\d{1,7})\s+/);if(ma){asi=ma[1];con=con.slice(ma[0].length)}}
+    let asi=pre;if(k==='mayor'){const ma=con.match(/^(\d{1,7})\s+/);if(ma){if(!asi||ma[1]===asi)con=con.slice(ma[0].length);if(!asi)asi=ma[1]}}
     if(/saldo anterior|suma y sigue/.test(norm(con))){if(ini==null&&!out.length)ini=pNum((sal||a)[1]);continue}
     last={fecha:f,fvalor:fv,concepto:con,importe:pNum(a[1]),saldo:sal?pNum(sal[1]):null,asiento:asi,inc:true};out.push(last);
   }
