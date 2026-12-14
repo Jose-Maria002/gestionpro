@@ -274,6 +274,7 @@ table.dt tr:hover td{background:#F9F7F3;}
 .ai-seg button svg{width:17px;height:17px;}
 .ai-seg button:hover{background:var(--bg);}
 .ai-seg button.on{background:var(--accent);color:#fff;}
+#jornada-host iframe{display:block;width:100%;height:calc(100vh - 3.5rem);min-height:640px;border:0;border-radius:var(--r2);background:#f4f5f7;box-shadow:var(--sh);}
 #extractos-host iframe{display:block;width:100%;height:calc(100vh - 3.5rem);min-height:640px;border:0;border-radius:var(--r2);background:#F6F5F1;box-shadow:var(--sh);}
 #clascaja-host iframe{display:block;width:100%;height:calc(100vh - 8rem);min-height:640px;border:0;border-radius:var(--r2);background:#F4F5F7;box-shadow:var(--sh);}
 #fact-host iframe{display:block;width:100%;height:calc(100vh - 3.5rem);min-height:640px;border:0;border-radius:var(--r2);background:#EEF1F6;box-shadow:var(--sh);}
@@ -376,6 +377,7 @@ table.dt tr:hover td{background:#F9F7F3;}
   input,select,textarea{font-size:16px!important}
   .btn{min-height:38px}
   .ai-head{margin-bottom:8px}.ai-t{font-size:21px}.ai-seg{width:100%}.ai-seg button{flex:1;justify-content:center;padding:9px 8px;font-size:13px}
+  #jornada-host iframe{height:calc(100dvh - 54px - 1.2rem);min-height:520px;border-radius:10px}
   #extractos-host iframe{height:calc(100dvh - 54px - 1.2rem);min-height:520px;border-radius:10px}
   #ratios-host iframe{height:calc(100dvh - 54px - 7.5rem);min-height:520px;border-radius:10px}
   #escan-host iframe,#fact-host iframe,#clascaja-host iframe{height:calc(100vh - 54px - 1.2rem);height:calc(100dvh - 54px - 1.2rem);min-height:0;border-radius:10px}
@@ -498,6 +500,10 @@ function gpLockOlvido(){
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18M5 10V20M9.5 10V20M14.5 10V20M19 10V20M2 20h20M12 3l9 5H3z"/></svg>
       Extractos bancarios
     </button>
+    <button class="sb-btn" id="nav-jornada" onclick="openJornada()" title="Control horario: registro diario de jornada de los trabajadores de tus clientes, firmas y PDF">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z"/><path d="M12 6v6l4 2"/><path d="M8 2.5h8"/></svg>
+      Control horario
+    </button>
     <button class="sb-btn" id="nav-clascaja" onclick="openAnalisis()" title="Clasificación de caja y análisis de balances (ratios e informes)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
       Análisis e Informes
@@ -610,7 +616,7 @@ function gpLockOlvido(){
       </button>
       <div id="sync-status\" style="font-size:10px;color:rgba(255,255,255,.35);padding:4px 9px;min-height:16px;"></div>
     </div>
-    <p>PGC España · Guardado automático · <b style="color:rgba(255,255,255,.55)">versión 32</b></p>
+    <p>PGC España · Guardado automático · <b style="color:rgba(255,255,255,.55)">versión 33</b></p>
   </div>
 </div>
 
@@ -701,6 +707,7 @@ function gpLockOlvido(){
   <div class="view" id="view-escaneo"><div id="escan-host"></div></div>
 
   <div class="view" id="view-extractos"><div id="extractos-host"></div></div>
+  <div class="view" id="view-jornada"><div id="jornada-host"></div></div>
 
   <!-- ══ CLASIFICADOR DE CAJA ══ -->
   <div class="view" id="view-clascaja">
@@ -915,6 +922,7 @@ function gpLockOlvido(){
         <button class="tab-btn cm-it" data-tab="caja" onclick="switchTab('caja');cmMenu(false)"><span class="cm-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h20v12H2zM2 11h20M6 15h3"/></svg></span><span class="cm-tx"><b>Caja diaria</b><small>Arqueo de billetes y monedas</small></span></button>
         <button class="tab-btn cm-it" data-tab="historial" onclick="switchTab('historial');cmMenu(false)"><span class="cm-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2"/></svg></span><span class="cm-tx"><b>Historial caja</b><small>Días anteriores y totales</small></span></button>
         <button class="tab-btn cm-it" data-tab="nominas" onclick="switchTab('nominas');cmMenu(false)"><span class="cm-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span><span class="cm-tx"><b>Nóminas</b><small>Trabajadores y control horario</small></span></button>
+        <button class="tab-btn cm-it" onclick="cmMenu(false);openJornada(CID)"><span class="cm-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z"/><path d="M12 6v6l4 2"/><path d="M8 2.5h8"/></svg></span><span class="cm-tx"><b>Control horario</b><small>Registro diario de jornada y firmas</small></span></button>
         <button class="tab-btn cm-it" data-tab="visitas" onclick="switchTab('visitas');cmMenu(false)"><span class="cm-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span class="cm-tx"><b>Visitas técnicas</b><small>Partes y seguimiento</small></span></button>
         <button class="tab-btn cm-it" data-tab="tiempo" onclick="switchTab('tiempo');cmMenu(false)"><span class="cm-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2"/></svg></span><span class="cm-tx"><b>Tiempo</b><small>Horas dedicadas al cliente</small></span></button>
         <button class="tab-btn cm-it" data-tab="diario" onclick="switchTab('diario');cmMenu(false)"><span class="cm-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5V21h16"/></svg></span><span class="cm-tx"><b>Diario</b><small>Apuntes y recordatorios</small></span></button>
@@ -3208,6 +3216,639 @@ window.raOpen=cid=>{if(BR&&cid&&BR.clients().some(c=>c.id===cid)){elegirCli(cid)
 window.raRefresh=()=>{if(!BR)return;cargaDB();render()};
 window.raReady=true;
 render();
+<\/script>
+</body>
+</html>
+</script>
+<script type="text/x-template" id="jornada-src"><!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control horario · GestiónPro</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\/script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"><\/script>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1d2433;--muted:#6b7385;--line:#e2e5ea;--pri:#1f4e79;--pri2:#2f6aa3;--ok:#1e7d4f;--warn:#b26a00;--bad:#b3261e;--fest:#fdecec;--vac:#e8f1fb;--desc:#f3f4f6;--aus:#fff4e0;--ext:#fff8d6}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+header{background:var(--pri);color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;position:sticky;top:0;z-index:20}
+header h1{font-size:17px;margin:0 12px 0 0;font-weight:600}
+header h1 small{font-weight:400;opacity:.75;font-size:12px;margin-left:6px}
+header select,header input{padding:6px 8px;border-radius:6px;border:0;font-size:14px}
+.logo{height:30px;border-radius:4px;background:#fff;padding:2px}
+nav{display:flex;gap:2px;background:#fff;border-bottom:1px solid var(--line);padding:0 12px;overflow-x:auto}
+nav button{border:0;background:none;padding:11px 14px;font-size:14px;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav button.on{color:var(--pri);border-bottom-color:var(--pri);font-weight:600}
+main{padding:14px;max-width:1400px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+label{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:3px}
+input,select,textarea{font:inherit;padding:6px 8px;border:1px solid #cfd4dc;border-radius:6px;background:#fff;color:var(--ink)}
+input[type=time]{padding:4px 4px;width:100px}
+input:disabled{background:transparent;border-color:transparent}
+button.b{font:inherit;padding:7px 12px;border-radius:6px;border:1px solid #cfd4dc;background:#fff;cursor:pointer;color:var(--ink)}
+button.b:hover{background:#f0f2f5}
+button.p{background:var(--pri);border-color:var(--pri);color:#fff}
+button.p:hover{background:var(--pri2)}
+button.d{color:var(--bad);border-color:#e8c4c1}
+button.sm{padding:3px 8px;font-size:12px}
+button:disabled{opacity:.45;cursor:not-allowed}
+h2{font-size:16px;margin:0 0 10px}
+h3{font-size:14px;margin:14px 0 8px}
+.muted{color:var(--muted)}
+.grid2{display:grid;grid-template-columns:260px 1fr;gap:14px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.wlist{display:flex;flex-direction:column;gap:6px}
+.witem{padding:9px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:#fff}
+.witem.on{border-color:var(--pri);box-shadow:0 0 0 2px #d4e3f3}
+.witem b{display:block}
+.chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.chip{font-size:11px;padding:1px 7px;border-radius:10px;background:#eef1f5;color:#445}
+.chip.w{background:#fff1d6;color:#7a4a00}.chip.r{background:#fde4e2;color:#8c1d16}.chip.g{background:#dff3e8;color:#185c3a}.chip.b{background:#e3edf9;color:#1f4e79}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}
+.stat{background:#f8f9fb;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.stat span{display:block;font-size:11px;color:var(--muted)}
+.stat b{font-size:18px}
+.stat.x b{color:var(--warn)}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th{text-align:left;font-weight:600;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.03em;padding:6px;border-bottom:2px solid var(--line);background:#fff}
+table.t td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.festivo td{background:var(--fest)}
+tr.ausencia td{background:var(--vac)}
+tr.ausencia.otra td{background:var(--aus)}
+tr.descanso td{background:var(--desc)}
+tr.fuera td{background:#fafafa;color:#aaa}
+tr.hoy td:first-child{box-shadow:inset 3px 0 0 var(--pri)}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.ex{color:var(--warn);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:#eee;white-space:nowrap}
+.tag.f{background:#f6c9c6;color:#7d1c16}.tag.v{background:#cfe2f7;color:#173f66}.tag.a{background:#ffe1aa;color:#6b4300}.tag.d{background:#e1e3e7;color:#555}.tag.l{background:#d8f0e2;color:#185c3a}
+.plan{font-size:11px;color:var(--muted)}
+.al{font-size:11px;color:var(--bad)}
+.banner{padding:9px 12px;border-radius:8px;margin:8px 0;font-size:13px}
+.banner.i{background:#e8f1fb;color:#173f66}.banner.w{background:#fff4e0;color:#6b4300}.banner.r{background:#fde4e2;color:#7d1c16}.banner.g{background:#dff3e8;color:#185c3a}
+.hgrid{display:grid;grid-template-columns:90px repeat(4,max-content);justify-content:start;gap:4px 6px;align-items:center;font-size:13px}
+.hgrid .h{font-size:11px;color:var(--muted)}
+.modal{position:fixed;inset:0;background:rgba(20,25,35,.5);display:none;align-items:center;justify-content:center;z-index:50;padding:12px}
+.modal.on{display:flex}
+.modal .box{background:#fff;border-radius:12px;padding:16px;max-width:760px;width:100%;max-height:90vh;overflow:auto}
+canvas.sig{border:1px dashed #9aa3b2;border-radius:8px;width:100%;height:200px;touch-action:none;background:#fff}
+.empty{text-align:center;padding:40px 10px;color:var(--muted)}
+.right{margin-left:auto}
+.small{font-size:12px}
+.list td{padding:6px}
+.nota{width:100%;min-width:110px;font-size:12px;padding:4px 6px}
+.lock{opacity:.6}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1d2433;color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;opacity:0;transition:.25s;z-index:60;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <img id="hdrLogo" class="logo" alt="" style="display:none">
+  <h1>Control horario<small>módulo GestiónPro</small></h1>
+  <select id="selEmp" title="Empresa"></select>
+  <input type="month" id="selMes" title="Mes">
+  <span class="right small" id="hdrInfo"></span>
+</header>
+<nav id="tabs">
+  <button data-t="registro" class="on">Registro mensual</button>
+  <button data-t="trabajadores">Trabajadores y horarios</button>
+  <button data-t="ausencias">Vacaciones y ausencias</button>
+  <button data-t="festivos">Festivos</button>
+  <button data-t="empresas">Empresas</button>
+  <button data-t="datos">Datos y GestiónPro</button>
+</nav>
+<main id="main"></main>
+
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   Control horario · módulo para GestiónPro
+   Datos en localStorage (clave gp_controlHorario_v1)
+   ========================================================= */
+const KEY='gp_controlHorario_v1';
+const DOW=['','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+const DOW2=['','Lu','Ma','Mi','Ju','Vi','Sá','Do'];
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const TIPOS_AUS={vacaciones:'Vacaciones',it:'Baja IT / accidente',permiso:'Permiso retribuido',propios:'Asuntos propios',nacimiento:'Nacimiento y cuidado',injust:'Ausencia injustificada',otro:'Otra ausencia'};
+
+/* Festivos oficiales Andalucía (nacionales + autonómicos). Fuente: BOJA (Decreto 101/2025 para 2026 y Decreto 84/2026 para 2027) */
+const FEST_AN={
+ 2026:[['2026-01-01','Año Nuevo'],['2026-01-06','Epifanía del Señor'],['2026-02-28','Día de Andalucía'],['2026-04-02','Jueves Santo'],['2026-04-03','Viernes Santo'],['2026-05-01','Fiesta del Trabajo'],['2026-08-15','Asunción de la Virgen'],['2026-10-12','Fiesta Nacional de España'],['2026-11-02','Lunes siguiente a Todos los Santos'],['2026-12-07','Lunes siguiente al Día de la Constitución'],['2026-12-08','Inmaculada Concepción'],['2026-12-25','Natividad del Señor']],
+ 2027:[['2027-01-01','Año Nuevo'],['2027-01-06','Epifanía del Señor'],['2027-03-01','Lunes siguiente al Día de Andalucía'],['2027-03-25','Jueves Santo'],['2027-03-26','Viernes Santo'],['2027-05-01','Fiesta del Trabajo'],['2027-08-16','Lunes siguiente a la Asunción'],['2027-10-12','Fiesta Nacional de España'],['2027-11-01','Todos los Santos'],['2027-12-06','Día de la Constitución'],['2027-12-08','Inmaculada Concepción'],['2027-12-25','Natividad del Señor']]
+};
+
+/* ---------- estado ---------- */
+function blank(){return {v:1,empresas:[],trabajadores:[],ausencias:[],registros:{},firmas:{},cierres:{},config:{logo:'',gestor:'JMLS'}}}
+/* Dentro de GestiónPro los datos se guardan (y sincronizan con Drive) en GestiónPro */
+const BR=(()=>{try{return window.parent!==window&&window.parent.jornadaBridge||null}catch(e){return null}})();
+let MIGRADO=false;
+let S=load();
+function load(){
+  if(BR){let o=BR.get();
+    if(!o||!Array.isArray(o.empresas)||!o.empresas.length){ // primera vez: trae lo que hubiera en el módulo suelto de este ordenador
+      try{const r=localStorage.getItem(KEY);if(r){const L=JSON.parse(r);if(L&&Array.isArray(L.empresas)&&L.empresas.length){o=L;BR.set(L);MIGRADO=true}}}catch(e){}}
+    return Object.assign(blank(),o||{})}
+  try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);return Object.assign(blank(),o)}}catch(e){}return blank()}
+function save(){if(BR){try{BR.set(S)}catch(e){alert('No se pudo guardar: '+e.message)}return}
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('No se pudo guardar en este navegador: '+e.message)}}
+const logoInf=()=>S.config.logo||(BR&&BR.brand?BR.brand().logo:'')||'';
+const UI={tab:'registro',emp:'',mes:'',trab:'',editTrab:null,editEmp:null};
+
+/* ---------- utilidades ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const dowOf=s=>((pd(s).getDay()+6)%7)+1;
+const hoy=()=>ymd(new Date());
+const daysIn=(y,m)=>new Date(y,m,0).getDate();
+const toMin=t=>{if(!t)return null;const[h,m]=t.split(':').map(Number);return h*60+m};
+function fmtH(min){if(min==null)return '';const s=min<0?'-':'';min=Math.abs(Math.round(min));return s+Math.floor(min/60)+':'+pad(min%60)}
+function fmtDec(min){return (Math.round(min/60*100)/100).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function fmtFecha(s){if(!s)return '';const d=pd(s);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)}
+function tramoMin(tr){const e=toMin(tr.e),s=toMin(tr.s);if(e==null||s==null)return 0;let x=s-e;if(x<=0)x+=1440;return x}
+function sumTramos(ts){return (ts||[]).reduce((a,t)=>a+tramoMin(t),0)}
+const emp=id=>S.empresas.find(e=>e.id===id);
+const trab=id=>S.trabajadores.find(t=>t.id===id);
+
+/* ---------- festivos ---------- */
+function pascua(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mes=Math.floor((h+l-7*m+114)/31),dia=((h+l-7*m+114)%31)+1;return new Date(y,mes-1,dia)}
+function festivosBase(e,y){
+  if(e&&e.ccaa==='AN'&&FEST_AN[y])return {oficial:true,lista:FEST_AN[y].map(([f,n])=>({f,n,tipo:'Nacional/autonómico'}))};
+  const p=pascua(y),js=new Date(p),vs=new Date(p);js.setDate(p.getDate()-3);vs.setDate(p.getDate()-2);
+  const l=[[y+'-01-01','Año Nuevo'],[y+'-01-06','Epifanía del Señor'],[ymd(js),'Jueves Santo'],[ymd(vs),'Viernes Santo'],[y+'-05-01','Fiesta del Trabajo'],[y+'-08-15','Asunción de la Virgen'],[y+'-10-12','Fiesta Nacional de España'],[y+'-11-01','Todos los Santos'],[y+'-12-06','Día de la Constitución'],[y+'-12-08','Inmaculada Concepción'],[y+'-12-25','Natividad del Señor']];
+  if(e&&e.ccaa==='AN')l.splice(2,0,[y+'-02-28','Día de Andalucía']);
+  return {oficial:false,lista:l.sort((a,b)=>a[0]<b[0]?-1:1).map(([f,n])=>({f,n,tipo:'Estimado (verificar)'}))};
+}
+function festivosMap(e,y){
+  const m={};if(!e)return m;
+  const q=(e.festQuitar||[]);
+  festivosBase(e,y).lista.forEach(x=>{if(!q.includes(x.f))m[x.f]=x});
+  ((e.festivos||{})[y]||[]).forEach(x=>m[x.f]={f:x.f,n:x.n,tipo:'Local / empresa'});
+  return m;
+}
+
+/* ---------- horarios y estado del día ---------- */
+function horarioVigente(w,d){
+  const c=(w.horarios||[]).filter(h=>(!h.desde||h.desde<=d)&&(!h.hasta||d<=h.hasta));
+  c.sort((a,b)=>(b.hasta?1:0)-(a.hasta?1:0)||((b.desde||'')>(a.desde||'')?1:-1));
+  return c[0]||null;
+}
+function planDia(w,d){const h=horarioVigente(w,d);if(!h)return [];return ((h.semana||{})[dowOf(d)]||[]).filter(t=>t.e&&t.s)}
+function ausenciaDia(w,d){return S.ausencias.find(a=>a.trabId===w.id&&a.desde<=d&&d<=a.hasta)}
+function infoDia(w,d,fm){
+  if((w.alta&&d<w.alta)||(w.baja&&d>w.baja))return {estado:'fuera',etq:'Sin contrato',plan:0,pt:[]};
+  const a=ausenciaDia(w,d),f=fm[d],pt=planDia(w,d);
+  if(a)return {estado:'ausencia',etq:TIPOS_AUS[a.tipo]+(f?' (festivo)':''),aus:a,fest:f,plan:0,pt:[]};
+  if(f)return {estado:'festivo',etq:f.n,fest:f,plan:0,pt:[]};
+  if(!pt.length)return {estado:'descanso',etq:'Descanso',plan:0,pt:[]};
+  return {estado:'laborable',etq:'',plan:sumTramos(pt),pt};
+}
+const rk=(wid,ym)=>wid+'|'+ym;
+function regMes(wid,ym){return S.registros[rk(wid,ym)]||(S.registros[rk(wid,ym)]={})}
+function cerrado(wid,ym){const c=S.cierres[rk(wid,ym)];return !!(c&&c.cerrado)}
+
+/* ---------- cálculo mensual ---------- */
+function calcMes(w,ym){
+  const [y,m]=ym.split('-').map(Number),e=emp(w.empresaId),fm=festivosMap(e,y),R=S.registros[rk(w.id,ym)]||{};
+  const modo=(e&&e.modoExtra)||'diario',hoyS=hoy();
+  const dias=[],tot={teor:0,trab:0,ord:0,extra:0,diasTrab:0,vac:0,fest:0,aus:0,pend:0,festTrab:0};const alertas=[];
+  let finAnt=null;
+  for(let i=1;i<=daysIn(y,m);i++){
+    const d=ym+'-'+pad(i),inf=infoDia(w,d,fm),r=R[d]||{},ts=(r.t||[]).filter(t=>t.e&&t.s);
+    const trabajado=sumTramos(ts),activo=inf.estado==='laborable'||r.forzar;
+    let ex=0,ord=0;const al=[];
+    if(activo){
+      if(inf.estado==='laborable'){ord=Math.min(trabajado,inf.plan);ex=Math.max(0,trabajado-inf.plan)}
+      else{ex=trabajado;if(trabajado)tot.festTrab++}
+      if(inf.estado==='laborable'&&!ts.length&&d<=hoyS)tot.pend++;
+      if(trabajado>540)al.push('Más de 9 h de trabajo en el día');
+      if((r.t||[]).some(t=>(t.e&&!t.s)||(!t.e&&t.s)))al.push('Tramo incompleto (falta entrada o salida)');
+      if(ts.length){const ini=toMin(ts[0].e)+(i-1)*1440;if(finAnt!=null&&ini-finAnt<720)al.push('Menos de 12 h de descanso desde la jornada anterior');
+        const last=ts[ts.length-1];let fin=toMin(last.s);if(fin<=toMin(last.e))fin+=1440;finAnt=fin+(i-1)*1440}
+      tot.teor+=inf.plan;tot.trab+=trabajado;if(trabajado)tot.diasTrab++;
+    }else{
+      if(inf.estado==='ausencia'){if(inf.aus.tipo==='vacaciones')tot.vac++;else tot.aus++}
+      if(inf.estado==='festivo')tot.fest++;
+    }
+    tot.ord+=ord;tot.extra+=ex;
+    al.forEach(a=>alertas.push(fmtFecha(d)+': '+a));
+    dias.push({d,i,inf,r,ts,trabajado,ord,ex,activo,al});
+  }
+  if(modo==='mensual'){tot.extra=Math.max(0,tot.trab-tot.teor);tot.ord=tot.trab-tot.extra}
+  return {dias,tot,alertas,modo};
+}
+function extrasAnio(w,y,hastaMes){let s=0;for(let m=1;m<=(hastaMes||12);m++){const ym=y+'-'+pad(m);if(S.registros[rk(w.id,ym)])s+=calcMes(w,ym).tot.extra}return s}
+function vacAnio(w,y){let n=0;S.ausencias.filter(a=>a.trabId===w.id&&a.tipo==='vacaciones').forEach(a=>{let d=pd(a.desde);const h=pd(a.hasta);const e=emp(w.empresaId);const fm=festivosMap(e,y);while(d<=h){const s=ymd(d);if(d.getFullYear()===y){if(w.tipoVac==='laborables'){if(planDia(w,s).length&&!fm[s])n++}else n++}d.setDate(d.getDate()+1)}});return n}
+
+/* ---------- cabecera ---------- */
+function initHeader(){
+  if(!UI.mes){const d=new Date();UI.mes=d.getFullYear()+'-'+pad(d.getMonth()+1)}
+  $('#selMes').value=UI.mes;
+  const se=$('#selEmp');
+  if(!S.empresas.length){se.innerHTML='<option value="">— sin empresas —</option>';UI.emp=''}
+  else{if(!emp(UI.emp))UI.emp=S.empresas[0].id;se.innerHTML=S.empresas.map(e=>`<option value="${e.id}" ${e.id===UI.emp?'selected':''}>${esc(e.nombre)}</option>`).join('')}
+  const l=$('#hdrLogo'),lg=logoInf();if(lg){l.src=lg;l.style.display=''}else l.style.display='none';
+  $('#hdrInfo').textContent=S.trabajadores.length+' trabajadores · '+S.empresas.length+' empresas';
+}
+$('#selEmp').onchange=e=>{UI.emp=e.target.value;UI.trab='';render()};
+$('#selMes').onchange=e=>{if(e.target.value){UI.mes=e.target.value;render()}};
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{UI.tab=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));render()});
+function render(){initHeader();({registro:vRegistro,trabajadores:vTrabajadores,ausencias:vAusencias,festivos:vFestivos,empresas:vEmpresas,datos:vDatos})[UI.tab]()}
+function goTab(t){UI.tab=t;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));render()}
+const trabsEmp=()=>S.trabajadores.filter(t=>t.empresaId===UI.emp).sort((a,b)=>a.nombre.localeCompare(b.nombre));
+
+/* =========================================================
+   VISTA: REGISTRO MENSUAL
+   ========================================================= */
+function vRegistro(){
+  const M=$('#main');
+  if(!S.empresas.length){M.innerHTML=`<div class="card empty"><h2>Empieza por aquí</h2><p>Crea una empresa o importa los trabajadores que ya tienes en GestiónPro.</p><button class="b p" onclick="goTab('empresas')">Crear empresa</button> <button class="b" onclick="goTab('datos')">Importar desde GestiónPro</button></div>`;return}
+  const ws=trabsEmp().filter(w=>w.activo!==false);
+  if(!ws.length){M.innerHTML=`<div class="card empty"><p>Esta empresa no tiene trabajadores activos.</p><button class="b p" onclick="nuevoTrab()">Añadir trabajador</button> <button class="b" onclick="goTab('datos')">Importar desde GestiónPro</button></div>`;return}
+  if(!ws.find(w=>w.id===UI.trab))UI.trab=ws[0].id;
+  M.innerHTML=`<div class="grid2"><div><div class="card" style="padding:10px"><div class="row" style="margin-bottom:8px"><b>Trabajadores</b><button class="b sm right" onclick="pdfTodos()">PDF de todos</button></div><div class="wlist" id="wlist"></div></div></div><div id="regPanel"></div></div>`;
+  renderLista();panelTrab();
+}
+function renderLista(){
+  const ws=trabsEmp().filter(w=>w.activo!==false);
+  $('#wlist').innerHTML=ws.map(w=>{const c=calcMes(w,UI.mes),ce=cerrado(w.id,UI.mes),f=S.firmas[rk(w.id,UI.mes)];
+    return `<div class="witem ${w.id===UI.trab?'on':''}" onclick="UI.trab='${w.id}';renderLista();panelTrab()"><b>${esc(w.nombre)}</b><span class="small muted">${esc(w.puesto||'')}</span><div class="chips">
+    ${c.tot.pend?`<span class="chip w">${c.tot.pend} sin rellenar</span>`:''}${c.tot.extra?`<span class="chip r">${fmtH(c.tot.extra)} extra</span>`:''}${c.alertas.length?`<span class="chip r">${c.alertas.length} avisos</span>`:''}${f?(f.desact?'<span class="chip w">firma desactualizada</span>':'<span class="chip g">firmado</span>'):''}${ce?'<span class="chip b">cerrado</span>':''}</div></div>`}).join('');
+}
+function panelTrab(){
+  const w=trab(UI.trab),ym=UI.mes,[y,m]=ym.split('-').map(Number),e=emp(w.empresaId),ce=cerrado(w.id,ym),k=rk(w.id,ym),f=S.firmas[k];
+  const c=calcMes(w,ym),hs=hoy();
+  const base=festivosBase(e,y);
+  const filas=c.dias.map(x=>{
+    const st=x.inf.estado,lock=ce||(!x.activo),cls=st+(st==='ausencia'&&x.inf.aus.tipo!=='vacaciones'?' otra':'')+(x.d===hs?' hoy':'');
+    const tag=st==='festivo'?`<span class="tag f">Festivo</span>`:st==='ausencia'?`<span class="tag ${x.inf.aus.tipo==='vacaciones'?'v':'a'}">${esc(TIPOS_AUS[x.inf.aus.tipo])}</span>`:st==='descanso'?`<span class="tag d">Descanso</span>`:st==='fuera'?`<span class="tag d">Sin contrato</span>`:`<span class="tag l">Laborable</span>`;
+    const t=x.r.t||[];
+    const inp=(j,kk)=>`<input type="time" data-d="${x.d}" data-j="${j}" data-k="${kk}" value="${esc((t[j]||{})[kk]||'')}" ${lock?'disabled':''}>`;
+    const sub=st==='laborable'?`<div class="plan">Previsto ${x.inf.pt.map(p=>p.e+'-'+p.s).join(' / ')} (${fmtH(x.inf.plan)})</div>`:(st!=='fuera'?`<div class="plan">${esc(x.inf.etq)}</div>`:'');
+    const forz=(st==='festivo'||st==='descanso')&&!ce?`<button class="b sm" onclick="toggleForzar('${x.d}')" title="Marcar que trabajó este día: todas las horas cuentan como extra">${x.r.forzar?'Quitar':'Trabajó'}</button>`:'';
+    const mods=(x.r.log||[]).length?`<span class="chip" title="Historial:\n${esc((x.r.log||[]).map(l=>l.ts.replace('T',' ').slice(0,16)+' · '+l.txt).join('\n'))}">✎ ${x.r.log.length}</span>`:'';
+    return `<tr class="${cls}" id="row-${x.d}"><td><b>${DOW2[dowOf(x.d)]} ${pad(x.i)}</b></td><td>${tag}${sub}</td>
+      <td>${inp(0,'e')}</td><td>${inp(0,'s')}</td><td>${inp(1,'e')}</td><td>${inp(1,'s')}</td>
+      <td class="num" id="tt-${x.d}">${x.trabajado?fmtH(x.trabajado):''}</td><td class="num ex" id="ex-${x.d}">${x.ex?fmtH(x.ex):''}</td>
+      <td><input class="nota" data-d="${x.d}" data-k="nota" value="${esc(x.r.nota||'')}" ${ce?'disabled':''} placeholder="${st==='laborable'?'Observaciones':''}"><div class="al" id="al-${x.d}">${x.al.join(' · ')}</div></td><td>${forz} ${mods}</td></tr>`}).join('');
+  $('#regPanel').innerHTML=`<div class="card">
+   <div class="row"><div><h2 style="margin:0">${esc(w.nombre)}</h2><div class="small muted">${esc(e?e.nombre:'')} · NIF ${esc(w.nif||'—')} · ${MESES[m-1]} ${y}</div></div>
+   <div class="right row">
+     <button class="b" onclick="rellenarPrevisto()" ${ce?'disabled':''} title="Pone el horario previsto en los días laborables vacíos hasta hoy">Rellenar con horario previsto</button>
+     <button class="b" onclick="firmar('trab')">${f?(f.desact?'Volver a firmar (hay cambios)':'Firmado ✓ (repetir)'):'Firma del trabajador'}</button>
+     <button class="b" onclick="pdfUno(true)" title="Hoja con festivos y vacaciones marcados para rellenar y firmar a mano cada día">Hoja en blanco para firmar</button>
+     <button class="b p" onclick="pdfUno()">PDF del mes</button>
+     <button class="b" onclick="toggleCierre()">${ce?'Reabrir mes':'Cerrar mes'}</button>
+   </div></div>
+   ${!base.oficial?`<div class="banner w">Los festivos de ${y} para esta empresa son <b>estimados</b>. Revísalos en la pestaña Festivos.</div>`:''}
+   ${!((e.festivos||{})[y]||[]).length?`<div class="banner i">Aún no has metido las 2 fiestas locales de ${esc(e.localidad||'la localidad')} para ${y}. <a href="#" onclick="goTab('festivos');return false">Añadirlas</a>.</div>`:''}
+   ${ce?`<div class="banner g">Mes cerrado el ${fmtFecha(S.cierres[k].fecha.slice(0,10))}. Para corregir, reabre el mes (queda anotado).</div>`:''}
+   <div class="stats" id="stats"></div>
+   <div id="alertas"></div>
+   <div style="overflow-x:auto"><table class="t"><thead><tr><th>Día</th><th>Estado</th><th>Entrada mañana</th><th>Salida mañana</th><th>Entrada tarde</th><th>Salida tarde</th><th>Total</th><th>Extra</th><th>Observaciones</th><th></th></tr></thead><tbody>${filas}</tbody></table></div>
+  </div>`;
+  document.querySelectorAll('#regPanel input[data-d]').forEach(i=>i.addEventListener('change',onRegChange));
+  pintarResumen(c,w);
+}
+function pintarResumen(c,w){
+  const y=+UI.mes.slice(0,4),m=+UI.mes.slice(5,7),ea=extrasAnio(w,y,m),va=vacAnio(w,y),vd=w.vacDias||30;
+  $('#stats').innerHTML=`<div class="stat"><span>Horas previstas</span><b>${fmtH(c.tot.teor)}</b></div><div class="stat"><span>Horas trabajadas</span><b>${fmtH(c.tot.trab)}</b></div><div class="stat"><span>Ordinarias</span><b>${fmtH(c.tot.ord)}</b></div><div class="stat x"><span>Extra mes${c.modo==='mensual'?' (cómputo mensual)':''}</span><b>${fmtH(c.tot.extra)}</b></div><div class="stat ${ea>80*60?'x':''}"><span>Extra en ${y} (máx. 80 h)</span><b>${fmtH(ea)}</b></div><div class="stat"><span>Días trabajados</span><b>${c.tot.diasTrab}</b></div><div class="stat"><span>Vacaciones ${y}</span><b>${va} / ${vd}</b></div><div class="stat"><span>Sin rellenar</span><b>${c.tot.pend}</b></div>`;
+  const a=c.alertas;$('#alertas').innerHTML=(ea>80*60?`<div class="banner r">Este trabajador supera las 80 horas extraordinarias anuales (art. 35.2 ET), salvo las compensadas con descanso en los 4 meses siguientes.</div>`:'')+(a.length?`<div class="banner r"><b>Revisar:</b><br>${a.map(esc).join('<br>')}</div>`:'');
+}
+function logCambio(r,txt){(r.log||(r.log=[])).push({ts:new Date().toISOString(),txt})}
+function onRegChange(ev){
+  const i=ev.target,d=i.dataset.d,k=i.dataset.k,w=trab(UI.trab),R=regMes(w.id,UI.mes),r=R[d]||(R[d]={t:[{},{}]});
+  if(!r.t)r.t=[{},{}];
+  if(k==='nota'){r.nota=i.value}
+  else{const j=+i.dataset.j;r.t[j]=r.t[j]||{};const antes=r.t[j][k]||'';r.t[j][k]=i.value;if(antes&&antes!==i.value)logCambio(r,`${k==='e'?'Entrada':'Salida'} ${j+1}: ${antes} → ${i.value||'(vacío)'}`)}
+  const fi=S.firmas[rk(w.id,UI.mes)];if(fi&&!fi.desact){fi.desact=true;toast('Cambio posterior a la firma: conviene volver a firmar')}
+  save();recalcFilas();
+}
+function recalcFilas(){
+  const w=trab(UI.trab),c=calcMes(w,UI.mes);
+  c.dias.forEach(x=>{const a=$('#tt-'+x.d),b=$('#ex-'+x.d),al=$('#al-'+x.d);if(a)a.textContent=x.trabajado?fmtH(x.trabajado):'';if(b)b.textContent=x.ex?fmtH(x.ex):'';if(al)al.textContent=x.al.join(' · ')});
+  pintarResumen(c,w);renderLista();
+}
+function toggleForzar(d){const w=trab(UI.trab),R=regMes(w.id,UI.mes),r=R[d]||(R[d]={t:[{},{}]});r.forzar=!r.forzar;if(!r.forzar)r.t=[{},{}];logCambio(r,r.forzar?'Marcado como trabajado en día no laborable':'Desmarcado trabajo en día no laborable');save();renderLista();panelTrab()}
+function rellenarPrevisto(){
+  if(!confirm('Se pondrá el horario previsto en los días laborables vacíos hasta hoy.\n\nDespués corrige los días en que la hora real fue distinta: un registro idéntico al horario teórico todos los días es lo primero que cuestiona la Inspección de Trabajo.'))return;
+  const w=trab(UI.trab),c=calcMes(w,UI.mes),R=regMes(w.id,UI.mes),hs=hoy();let n=0;
+  c.dias.forEach(x=>{if(x.inf.estado==='laborable'&&!x.ts.length&&x.d<=hs){R[x.d]=Object.assign(R[x.d]||{},{t:[{e:x.inf.pt[0].e,s:x.inf.pt[0].s},x.inf.pt[1]?{e:x.inf.pt[1].e,s:x.inf.pt[1].s}:{}]});logCambio(R[x.d],'Rellenado con horario previsto');n++}});
+  save();renderLista();panelTrab();toast(n+' días rellenados');
+}
+function toggleCierre(){const w=trab(UI.trab),k=rk(w.id,UI.mes),c=S.cierres[k]||(S.cierres[k]={hist:[]});
+  if(c.cerrado){if(!confirm('¿Reabrir el mes? Quedará anotado.'))return;c.cerrado=false;c.hist.push({ts:new Date().toISOString(),txt:'Reabierto'})}
+  else{const r=calcMes(w,UI.mes);if(r.tot.pend&&!confirm(`Quedan ${r.tot.pend} días laborables sin rellenar. ¿Cerrar igualmente?`))return;c.cerrado=true;c.fecha=new Date().toISOString();c.hist.push({ts:c.fecha,txt:'Cerrado'})}
+  save();vRegistro()}
+
+/* ---------- firma ---------- */
+function firmar(quien,empId){
+  const tit=quien==='trab'?`Firma de ${esc(trab(UI.trab).nombre)} · ${MESES[+UI.mes.slice(5)-1]} ${UI.mes.slice(0,4)}`:'Firma / sello de la empresa';
+  openModal(`<h2>${tit}</h2><p class="small muted">Firma con el dedo o el ratón dentro del recuadro.</p><canvas class="sig" id="sig"></canvas><div class="row" style="margin-top:10px"><button class="b" onclick="sigClear()">Borrar</button><button class="b right" onclick="closeModal()">Cancelar</button><button class="b p" id="sigOk">Guardar firma</button></div>`);
+  const cv=$('#sig'),r=cv.getBoundingClientRect();cv.width=r.width*2;cv.height=r.height*2;const g=cv.getContext('2d');g.scale(2,2);g.lineWidth=2.2;g.lineCap='round';g.lineJoin='round';g.strokeStyle='#0b2a6f';
+  let dr=false,vac=true;const P=e=>{const b=cv.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
+  cv.onpointerdown=e=>{dr=true;vac=false;cv.setPointerCapture(e.pointerId);const[x,y]=P(e);g.beginPath();g.moveTo(x,y)};
+  cv.onpointermove=e=>{if(!dr)return;const[x,y]=P(e);g.lineTo(x,y);g.stroke()};
+  cv.onpointerup=()=>dr=false;
+  window.sigClear=()=>{g.clearRect(0,0,cv.width,cv.height);vac=true};
+  $('#sigOk').onclick=()=>{if(vac){alert('Falta la firma');return}const img=cv.toDataURL('image/png');
+    if(quien==='trab'){S.firmas[rk(UI.trab,UI.mes)]={img,ts:new Date().toISOString()}}
+    else{const e=emp(empId);e.firma=img}
+    save();closeModal();render();toast('Firma guardada')};
+}
+function openModal(h){$('#modalBox').innerHTML=h;$('#modal').classList.add('on')}
+function closeModal(){$('#modal').classList.remove('on')}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+
+/* =========================================================
+   VISTA: TRABAJADORES
+   ========================================================= */
+function horarioDefecto(){const s={};for(let d=1;d<=7;d++)s[d]=d<=5?[{e:'08:00',s:'15:00'},{e:'',s:''}]:[{e:'',s:''},{e:'',s:''}];return {id:uid(),nombre:'Horario general',desde:'',hasta:'',semana:s}}
+function nuevoTrab(){if(!UI.emp){alert('Crea primero una empresa');goTab('empresas');return}const w={id:uid(),empresaId:UI.emp,nombre:'',nif:'',naf:'',puesto:'',alta:'',baja:'',vacDias:30,tipoVac:'naturales',activo:true,gpId:'',horarios:[horarioDefecto()]};UI.editTrab=w;goTab('trabajadores')}
+function vTrabajadores(){
+  const M=$('#main'),ws=trabsEmp();
+  const t=ws.map(w=>{const h=horarioVigente(w,hoy());const hs=h?[1,2,3,4,5,6,7].filter(d=>(h.semana[d]||[]).some(x=>x.e&&x.s)).map(d=>DOW2[d]).join(' '):'—';
+    const sem=h?[1,2,3,4,5,6,7].reduce((a,d)=>a+sumTramos((h.semana[d]||[]).filter(x=>x.e&&x.s)),0):0;
+    return `<tr><td><b>${esc(w.nombre)}</b>${w.activo===false?' <span class="chip">inactivo</span>':''}${w.gpId?' <span class="chip b" title="Vinculado con GestiónPro">GP</span>':''}</td><td>${esc(w.nif)}</td><td>${esc(w.puesto)}</td><td>${hs}</td><td class="num">${fmtH(sem)} h/sem</td><td><button class="b sm" onclick="editTrab('${w.id}')">Editar</button></td></tr>`}).join('');
+  M.innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">Trabajadores de ${esc((emp(UI.emp)||{}).nombre||'—')}</h2><button class="b p right" onclick="nuevoTrab()">+ Añadir trabajador</button></div>
+  ${ws.length?`<table class="t list" style="margin-top:10px"><thead><tr><th>Nombre</th><th>NIF</th><th>Puesto</th><th>Días</th><th>Jornada</th><th></th></tr></thead><tbody>${t}</tbody></table>`:'<p class="muted">Sin trabajadores. Añádelos o impórtalos desde GestiónPro (pestaña Datos).</p>'}</div><div id="trabForm"></div>`;
+  if(UI.editTrab)formTrab();
+}
+function editTrab(id){UI.editTrab=JSON.parse(JSON.stringify(trab(id)));vTrabajadores();$('#trabForm').scrollIntoView({behavior:'smooth'})}
+function formTrab(){
+  const w=UI.editTrab;
+  const hor=(w.horarios||[]).map((h,hi)=>{
+    const filas=[1,2,3,4,5,6,7].map(d=>{const t=h.semana[d]||[{},{}];const I=(j,k)=>`<input type="time" value="${esc((t[j]||{})[k]||'')}" onchange="setH(${hi},${d},${j},'${k}',this.value)">`;return `<span>${DOW[d]}</span>${I(0,'e')}${I(0,'s')}${I(1,'e')}${I(1,'s')}`}).join('');
+    const sem=[1,2,3,4,5,6,7].reduce((a,d)=>a+sumTramos((h.semana[d]||[]).filter(x=>x.e&&x.s)),0);
+    return `<div class="card" style="background:#fafbfc"><div class="row"><label>Nombre del horario<input value="${esc(h.nombre)}" onchange="UI.editTrab.horarios[${hi}].nombre=this.value"></label><label>Desde (opcional)<input type="date" value="${esc(h.desde)}" onchange="UI.editTrab.horarios[${hi}].desde=this.value"></label><label>Hasta (opcional)<input type="date" value="${esc(h.hasta)}" onchange="UI.editTrab.horarios[${hi}].hasta=this.value"></label>
+    <span class="small muted">Total semanal: <b id="sem_${hi}">${fmtH(sem)} h</b></span>
+    <button class="b sm right" onclick="copiarLunes(${hi})">Copiar lunes a martes-viernes</button>${w.horarios.length>1?`<button class="b sm d" onclick="UI.editTrab.horarios.splice(${hi},1);formTrab()">Quitar</button>`:''}</div>
+    <div class="hgrid" style="margin-top:10px"><span></span><span class="h">Entrada</span><span class="h">Salida</span><span class="h">Entrada 2</span><span class="h">Salida 2</span>${filas}</div></div>`}).join('');
+  $('#trabForm').innerHTML=`<div class="card"><h2>${w.nombre?esc(w.nombre):'Nuevo trabajador'}</h2>
+  <div class="row"><label style="flex:2">Nombre y apellidos<input id="tf_nombre" value="${esc(w.nombre)}"></label><label>NIF/NIE<input id="tf_nif" value="${esc(w.nif)}"></label><label>Nº afiliación SS<input id="tf_naf" value="${esc(w.naf)}"></label><label>Puesto<input id="tf_puesto" value="${esc(w.puesto)}"></label></div>
+  <div class="row" style="margin-top:8px"><label>Empresa<select id="tf_emp">${S.empresas.map(e=>`<option value="${e.id}" ${e.id===w.empresaId?'selected':''}>${esc(e.nombre)}</option>`).join('')}</select></label><label>Fecha alta<input type="date" id="tf_alta" value="${esc(w.alta)}"></label><label>Fecha baja<input type="date" id="tf_baja" value="${esc(w.baja)}"></label><label>Vacaciones/año<input type="number" id="tf_vac" style="width:80px" value="${w.vacDias||30}"></label><label>Tipo de días<select id="tf_tvac"><option value="naturales" ${w.tipoVac!=='laborables'?'selected':''}>naturales</option><option value="laborables" ${w.tipoVac==='laborables'?'selected':''}>laborables</option></select></label><label>Estado<select id="tf_act"><option value="1">Activo</option><option value="0" ${w.activo===false?'selected':''}>Inactivo</option></select></label><label>Id GestiónPro<input id="tf_gp" value="${esc(w.gpId)}" style="width:120px"></label></div>
+  <h3>Horario de trabajo</h3><p class="small muted" style="margin-top:0">Con dos tramos para jornada partida. Añade otro horario con fechas para jornada de verano o cambios de turno: manda el que tenga fechas.</p>
+  ${hor}<button class="b" onclick="UI.editTrab.horarios.push(Object.assign(horarioDefecto(),{nombre:'Jornada de verano',desde:'${UI.mes.slice(0,4)}-07-01',hasta:'${UI.mes.slice(0,4)}-08-31'}));formTrab()">+ Añadir horario por fechas</button>
+  <div class="row" style="margin-top:14px"><button class="b p" onclick="guardarTrab()">Guardar trabajador</button><button class="b" onclick="UI.editTrab=null;vTrabajadores()">Cancelar</button>${trab(w.id)?`<button class="b d right" onclick="borrarTrab('${w.id}')">Eliminar</button>`:''}</div></div>`;
+}
+function setH(hi,d,j,k,v){const s=UI.editTrab.horarios[hi].semana;s[d]=s[d]||[{},{}];s[d][j]=s[d][j]||{};s[d][j][k]=v;const t=[1,2,3,4,5,6,7].reduce((a,x)=>a+sumTramos((s[x]||[]).filter(z=>z.e&&z.s)),0);const el=$('#sem_'+hi);if(el)el.textContent=fmtH(t)+' h'}
+function copiarLunes(hi){const s=UI.editTrab.horarios[hi].semana;for(let d=2;d<=5;d++)s[d]=JSON.parse(JSON.stringify(s[1]));formTrab()}
+function guardarTrab(){
+  const w=UI.editTrab;const v=id=>$(id).value.trim();
+  w.nombre=v('#tf_nombre');if(!w.nombre){alert('Falta el nombre');return}
+  Object.assign(w,{nif:v('#tf_nif').toUpperCase(),naf:v('#tf_naf'),puesto:v('#tf_puesto'),empresaId:v('#tf_emp'),alta:v('#tf_alta'),baja:v('#tf_baja'),vacDias:+v('#tf_vac')||30,tipoVac:v('#tf_tvac'),activo:v('#tf_act')==='1',gpId:v('#tf_gp')});
+  const i=S.trabajadores.findIndex(x=>x.id===w.id);if(i>=0)S.trabajadores[i]=w;else S.trabajadores.push(w);
+  save();UI.editTrab=null;toast('Trabajador guardado');vTrabajadores();
+}
+function borrarTrab(id){if(!confirm('¿Eliminar trabajador y todos sus registros? (Recuerda que el registro debe conservarse 4 años: mejor márcalo Inactivo)'))return;S.trabajadores=S.trabajadores.filter(t=>t.id!==id);S.ausencias=S.ausencias.filter(a=>a.trabId!==id);Object.keys(S.registros).forEach(k=>{if(k.startsWith(id+'|'))delete S.registros[k]});save();UI.editTrab=null;vTrabajadores()}
+
+/* =========================================================
+   VISTA: AUSENCIAS
+   ========================================================= */
+function vAusencias(){
+  const ws=trabsEmp(),y=+UI.mes.slice(0,4);
+  const lst=S.ausencias.filter(a=>ws.some(w=>w.id===a.trabId)&&(a.desde.slice(0,4)<=y&&a.hasta.slice(0,4)>=y)).sort((a,b)=>a.desde<b.desde?-1:1);
+  const res=ws.map(w=>{const u=vacAnio(w,y),t=w.vacDias||30;return `<tr><td>${esc(w.nombre)}</td><td class="num">${u}</td><td class="num">${t}</td><td class="num"><b>${t-u}</b> ${w.tipoVac==='laborables'?'lab.':'nat.'}</td></tr>`}).join('');
+  $('#main').innerHTML=`<div class="card"><h2>Registrar vacaciones o ausencia</h2><div class="row">
+  <label>Trabajador<select id="af_t">${ws.map(w=>`<option value="${w.id}">${esc(w.nombre)}</option>`).join('')}</select></label>
+  <label>Tipo<select id="af_tipo">${Object.entries(TIPOS_AUS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+  <label>Desde<input type="date" id="af_d"></label><label>Hasta<input type="date" id="af_h"></label><label style="flex:1">Nota<input id="af_n"></label><button class="b p" onclick="addAus()">Añadir</button></div>
+  <p class="small muted">Esos días el trabajador no tendrá que rellenar el registro y en el PDF saldrán marcados.</p></div>
+  <div class="card"><h2>Saldo de vacaciones ${y}</h2><table class="t list"><thead><tr><th>Trabajador</th><th>Disfrutados</th><th>Derecho</th><th>Pendientes</th></tr></thead><tbody>${res}</tbody></table></div>
+  <div class="card"><h2>Ausencias ${y}</h2>${lst.length?`<table class="t list"><thead><tr><th>Trabajador</th><th>Tipo</th><th>Desde</th><th>Hasta</th><th>Días</th><th>Nota</th><th></th></tr></thead><tbody>${lst.map(a=>`<tr><td>${esc(trab(a.trabId).nombre)}</td><td>${esc(TIPOS_AUS[a.tipo])}</td><td>${fmtFecha(a.desde)}</td><td>${fmtFecha(a.hasta)}</td><td class="num">${Math.round((pd(a.hasta)-pd(a.desde))/864e5)+1}</td><td>${esc(a.nota)}</td><td><button class="b sm d" onclick="delAus('${a.id}')">Quitar</button></td></tr>`).join('')}</tbody></table>`:'<p class="muted">Sin ausencias registradas este año.</p>'}</div>`;
+}
+function addAus(){const a={id:uid(),trabId:$('#af_t').value,tipo:$('#af_tipo').value,desde:$('#af_d').value,hasta:$('#af_h').value||$('#af_d').value,nota:$('#af_n').value};
+  if(!a.trabId||!a.desde){alert('Indica trabajador y fecha');return}if(a.hasta<a.desde){alert('La fecha final es anterior a la inicial');return}
+  const sol=S.ausencias.find(x=>x.trabId===a.trabId&&x.desde<=a.hasta&&a.desde<=x.hasta);if(sol&&!confirm('Se solapa con otra ausencia ('+TIPOS_AUS[sol.tipo]+' '+fmtFecha(sol.desde)+'–'+fmtFecha(sol.hasta)+'). ¿Añadir igualmente?'))return;
+  const cer=Object.keys(S.cierres).filter(k=>k.startsWith(a.trabId+'|')&&S.cierres[k].cerrado).map(k=>k.split('|')[1]).filter(ym=>ym>=a.desde.slice(0,7)&&ym<=a.hasta.slice(0,7));if(cer.length&&!confirm('Afecta a meses ya cerrados ('+cer.join(', ')+'). ¿Continuar?'))return;
+  S.ausencias.push(a);save();vAusencias();toast('Ausencia añadida')}
+function delAus(id){if(!confirm('¿Quitar esta ausencia?'))return;S.ausencias=S.ausencias.filter(a=>a.id!==id);save();vAusencias()}
+
+/* =========================================================
+   VISTA: FESTIVOS
+   ========================================================= */
+function vFestivos(){
+  const e=emp(UI.emp);if(!e){$('#main').innerHTML='<div class="card">Crea primero una empresa.</div>';return}
+  const y=+UI.mes.slice(0,4),b=festivosBase(e,y),q=e.festQuitar||[],loc=(e.festivos||{})[y]||[];
+  $('#main').innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">Festivos ${y} · ${esc(e.nombre)}</h2><span class="right">Año: <select onchange="UI.mes=this.value+'-01';render()">${[y-1,y,y+1].map(a=>`<option ${a===y?'selected':''}>${a}</option>`).join('')}</select></span></div>
+  ${b.oficial?`<div class="banner g">Calendario oficial de Andalucía ${y} (BOJA) cargado.</div>`:`<div class="banner w">No tengo el calendario oficial de ${y} ${e.ccaa==='AN'?'para Andalucía':'para la comunidad de esta empresa'}: es una estimación. Desmarca los que no apliquen y añade los que falten.</div>`}
+  <table class="t list"><thead><tr><th>Aplica</th><th>Fecha</th><th>Día</th><th>Festividad</th><th>Tipo</th></tr></thead><tbody>
+  ${b.lista.map(f=>`<tr><td><input type="checkbox" ${q.includes(f.f)?'':'checked'} onchange="toggleFest('${f.f}',this.checked)"></td><td>${fmtFecha(f.f)}</td><td>${DOW[dowOf(f.f)]}</td><td>${esc(f.n)}</td><td class="small muted">${f.tipo}</td></tr>`).join('')}
+  ${loc.map((f,i)=>`<tr><td><button class="b sm d" onclick="delLocal(${y},${i})">Quitar</button></td><td>${fmtFecha(f.f)}</td><td>${DOW[dowOf(f.f)]}</td><td>${esc(f.n)}</td><td class="small muted">Local / empresa</td></tr>`).join('')}
+  </tbody></table>
+  <h3>Añadir fiesta local o de convenio</h3><div class="row"><label>Fecha<input type="date" id="fl_f"></label><label style="flex:1">Nombre<input id="fl_n" placeholder="p. ej. Feria de ${esc(e.localidad||'…')}"></label><button class="b p" onclick="addLocal()">Añadir</button></div>
+  <p class="small muted">Las dos fiestas locales de cada municipio andaluz se publican cada año en el BOJA (resolución de la Dirección General de Trabajo, normalmente en octubre).</p></div>`;
+}
+function toggleFest(f,on){const e=emp(UI.emp);e.festQuitar=e.festQuitar||[];if(on)e.festQuitar=e.festQuitar.filter(x=>x!==f);else e.festQuitar.push(f);save()}
+function addLocal(){const f=$('#fl_f').value,n=$('#fl_n').value.trim()||'Fiesta local';if(!f)return;const e=emp(UI.emp),y=f.slice(0,4);e.festivos=e.festivos||{};(e.festivos[y]=e.festivos[y]||[]).push({f,n});e.festivos[y].sort((a,b)=>a.f<b.f?-1:1);save();UI.mes=y+UI.mes.slice(4);render();toast('Festivo añadido')}
+function delLocal(y,i){const e=emp(UI.emp);e.festivos[y].splice(i,1);save();vFestivos()}
+
+/* =========================================================
+   VISTA: EMPRESAS
+   ========================================================= */
+function vEmpresas(){
+  const l=S.empresas.map(e=>`<tr><td><b>${esc(e.nombre)}</b></td><td>${esc(e.cif)}</td><td>${esc(e.localidad)}</td><td>${S.trabajadores.filter(t=>t.empresaId===e.id).length}</td><td>${e.firma?'<span class="chip g">sí</span>':'—'}</td><td><button class="b sm" onclick="UI.editEmp=JSON.parse(JSON.stringify(emp('${e.id}')));vEmpresas()">Editar</button></td></tr>`).join('');
+  const e=UI.editEmp;
+  $('#main').innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">Empresas (clientes)</h2><button class="b p right" onclick="UI.editEmp={id:uid(),nombre:'',cif:'',ccc:'',domicilio:'',localidad:'',ccaa:'AN',modoExtra:'diario',gpId:''};vEmpresas()">+ Nueva empresa</button></div>
+  ${S.empresas.length?`<table class="t list" style="margin-top:10px"><thead><tr><th>Empresa</th><th>CIF</th><th>Localidad</th><th>Trab.</th><th>Firma</th><th></th></tr></thead><tbody>${l}</tbody></table>`:'<p class="muted">Sin empresas todavía.</p>'}</div>
+  ${e?`<div class="card"><h2>${e.nombre?esc(e.nombre):'Nueva empresa'}</h2>
+  <div class="row"><label style="flex:2">Razón social<input id="ef_n" value="${esc(e.nombre)}"></label><label>CIF<input id="ef_cif" value="${esc(e.cif)}"></label><label>CCC (cuenta cotización)<input id="ef_ccc" value="${esc(e.ccc)}"></label></div>
+  <div class="row" style="margin-top:8px"><label style="flex:2">Centro de trabajo / domicilio<input id="ef_dom" value="${esc(e.domicilio)}"></label><label>Localidad<input id="ef_loc" value="${esc(e.localidad)}"></label>
+  <label>Comunidad<select id="ef_ccaa"><option value="AN" ${e.ccaa==='AN'?'selected':''}>Andalucía</option><option value="OT" ${e.ccaa!=='AN'?'selected':''}>Otra (festivos a mano)</option></select></label>
+  <label>Horas extra<select id="ef_modo"><option value="diario" ${e.modoExtra!=='mensual'?'selected':''}>Exceso diario sobre el horario</option><option value="mensual" ${e.modoExtra==='mensual'?'selected':''}>Cómputo mensual (compensa días)</option></select></label><label>Id GestiónPro<input id="ef_gp" value="${esc(e.gpId)}" style="width:120px"></label></div>
+  <div class="row" style="margin-top:14px"><button class="b p" onclick="guardarEmp()">Guardar</button>${emp(e.id)?`<button class="b" onclick="firmar('emp','${e.id}')">${emp(e.id).firma?'Repetir firma/sello empresa':'Firma / sello de la empresa'}</button>`:''}<button class="b" onclick="UI.editEmp=null;vEmpresas()">Cancelar</button>${emp(e.id)?`<button class="b d right" onclick="borrarEmp('${e.id}')">Eliminar</button>`:''}</div>
+  <p class="small muted">«Cómputo mensual» solo cuenta como extra lo que pase del total de horas previstas del mes (útil si el convenio permite distribución irregular). Con «Exceso diario», cada día que se pase del horario genera extra.</p></div>`:''}`;
+}
+function guardarEmp(){const e=UI.editEmp,v=id=>$(id).value.trim();e.nombre=v('#ef_n');if(!e.nombre){alert('Falta la razón social');return}
+  Object.assign(e,{cif:v('#ef_cif').toUpperCase(),ccc:v('#ef_ccc'),domicilio:v('#ef_dom'),localidad:v('#ef_loc'),ccaa:v('#ef_ccaa'),modoExtra:v('#ef_modo'),gpId:v('#ef_gp')});
+  const i=S.empresas.findIndex(x=>x.id===e.id);if(i>=0)S.empresas[i]=Object.assign(S.empresas[i],e);else S.empresas.push(e);
+  UI.emp=e.id;UI.editEmp=null;save();render();toast('Empresa guardada')}
+function borrarEmp(id){if(S.trabajadores.some(t=>t.empresaId===id)){alert('Tiene trabajadores. Muévelos o elimínalos antes.');return}if(!confirm('¿Eliminar empresa?'))return;S.empresas=S.empresas.filter(e=>e.id!==id);UI.editEmp=null;save();render()}
+
+/* =========================================================
+   VISTA: DATOS / GESTIÓNPRO
+   ========================================================= */
+function vDatos(){
+  $('#main').innerHTML=(BR?`<div class="card"><h2>Clientes y trabajadores de GestiónPro</h2><p class="small">Cada cliente de GestiónPro con trabajadores aparece aquí como empresa, con sus trabajadores (nombre, DNI, nº de afiliación y categoría). Se actualiza solo al abrir el módulo; los horarios, ausencias y registros que pongas aquí no se tocan.</p><div class="row"><button class="b p" onclick="syncGP(true)">Actualizar ahora desde GestiónPro</button></div></div>`:'')+`<div class="card" ${BR?'style="display:none"':''}><h2>Importar trabajadores de GestiónPro</h2>
+  <p class="small">Busca en los datos de GestiónPro guardados en este navegador (o en una copia de seguridad .json) las listas de trabajadores y los relaciona con este módulo. Si un trabajador ya existe (mismo NIF o nombre), solo se vincula, no se duplica.</p>
+  <div class="row"><button class="b p" onclick="scanLocal()">Buscar en este navegador</button><label class="b" style="flex-direction:row;cursor:pointer">Abrir copia de GestiónPro (.json)<input type="file" accept=".json,application/json" style="display:none" onchange="leerJSON(this,'gp')"></label></div><div id="scanRes"></div></div>
+  <div class="card"><h2>Logo de los informes</h2>${BR&&!S.config.logo?'<p class="small muted">Ahora se usa el logo de «Mi empresa y logo» de GestiónPro. Sube otro solo si quieres uno distinto para el registro de jornada.</p>':''}<div class="row"><label>Logo (PNG/JPG)<input type="file" accept="image/*" onchange="cargarLogo(this)"></label><label>Texto si no hay logo<input id="cf_g" value="${esc(S.config.gestor)}" onchange="S.config.gestor=this.value;save()"></label>${S.config.logo?`<img src="${S.config.logo}" style="height:48px;border:1px solid var(--line);border-radius:6px"><button class="b sm d" onclick="S.config.logo='';save();render()">Quitar</button>`:''}</div></div>
+  <div class="card"><h2>Copias de seguridad y exportación</h2><div class="row">
+   <button class="b" onclick="exportJSON()">Descargar copia (.json)</button>
+   <label class="b" style="flex-direction:row;cursor:pointer">Restaurar copia<input type="file" accept=".json" style="display:none" onchange="leerJSON(this,'backup')"></label>
+   <button class="b" onclick="exportCSV()">Excel/CSV del mes (empresa actual)</button>
+   <button class="b d right" onclick="if(confirm('¿Borrar TODOS los datos del control horario?')){S=blank();save();render()}">Borrar todo</button></div>
+   <p class="small muted">${BR?'Los datos se guardan en GestiónPro y se sincronizan con tus demás dispositivos. Aun así, el registro horario debe conservarse 4 años: descarga una copia de vez en cuando.':'Los datos se guardan en este navegador. Descarga una copia cada mes: el registro horario debe conservarse 4 años.'}</p></div>`;
+}
+function cargarLogo(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,300/im.height);c.width=im.width*k;c.height=im.height*k;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);S.config.logo=c.toDataURL('image/jpeg',.9);save();render();toast('Logo guardado')};im.src=r.result};r.readAsDataURL(f)}
+function descargar(nombre,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nombre;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function exportJSON(){descargar('control-horario-copia-'+hoy()+'.json',new Blob([JSON.stringify(S)],{type:'application/json'}))}
+function leerJSON(inp,modo){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{let o;try{o=JSON.parse(r.result)}catch(e){alert('El archivo no es un JSON válido');return}
+  if(modo==='backup'){if(!o.trabajadores||!o.registros){alert('No parece una copia de este módulo. Si es de GestiónPro, usa «Abrir copia de GestiónPro».');return}if(!confirm('Se sustituirán los datos actuales por los de la copia. ¿Seguir?'))return;S=Object.assign(blank(),o);save();render();toast('Copia restaurada')}
+  else mostrarCandidatos(buscarPersonas(o,'copia'))};r.readAsText(f)}
+function exportCSV(){
+  const ws=trabsEmp();if(!ws.length)return;const L=[['Empresa','Trabajador','NIF','Fecha','Día','Estado','Entrada 1','Salida 1','Entrada 2','Salida 2','Horas','Horas extra','Observaciones']];const e=emp(UI.emp);
+  ws.forEach(w=>{calcMes(w,UI.mes).dias.forEach(x=>{const t=x.r.t||[];L.push([e.nombre,w.nombre,w.nif,fmtFecha(x.d),DOW[dowOf(x.d)],x.inf.estado==='laborable'?'Laborable':x.inf.etq,(t[0]||{}).e||'',(t[0]||{}).s||'',(t[1]||{}).e||'',(t[1]||{}).s||'',x.trabajado?fmtDec(x.trabajado):'',x.ex?fmtDec(x.ex):'',x.r.nota||''])})});
+  const csv='﻿'+L.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  descargar(`registro-jornada-${e.nombre.replace(/[^\wáéíóúñÁÉÍÓÚÑ ]/g,'').trim()}-${UI.mes}.csv`,new Blob([csv],{type:'text/csv;charset=utf-8'}))}
+
+/* --- detector de trabajadores en datos de GestiónPro --- */
+const KN=['nombre','nombrecompleto','nombreyapellidos','apellidosnombre','name','trabajador','empleado','nombretrabajador'];
+const KNIF=['nif','dni','nie','documento','niftrabajador','dnitrabajador'];
+const KNAF=['naf','nss','numss','nafss','seguridadsocial','numafiliacion','afiliacion'];
+const KPUE=['puesto','categoria','cargo','categoriaprofesional'];
+const KID=['id','_id','codigo','uid'];
+function pick(o,ks){const m={};Object.keys(o).forEach(k=>m[k.toLowerCase().replace(/[\s_\-]/g,'')]=o[k]);for(const k of ks){const v=m[k];if(v!=null&&typeof v!=='object'&&String(v).trim())return String(v).trim()}
+  const n=m.nombre,a=m.apellidos;if(ks===KN&&n&&a)return (n+' '+a).trim();return ''}
+function buscarPersonas(root,origen){
+  const out=[];const vis=new Set();
+  (function rec(o,path,depth,ctx){
+    if(!o||typeof o!=='object'||depth>7||vis.has(o))return;vis.add(o);
+    if(Array.isArray(o)){
+      const objs=o.filter(x=>x&&typeof x==='object'&&!Array.isArray(x));
+      const conNombre=objs.filter(x=>pick(x,KN));
+      if(conNombre.length&&conNombre.length>=objs.length*0.6){
+        const pers=conNombre.map(x=>({nombre:pick(x,KN),nif:pick(x,KNIF),naf:pick(x,KNAF),puesto:pick(x,KPUE),gpId:pick(x,KID),cliente:ctx||pick(x,['cliente','empresa','nombrecliente'])}));
+        const p=path.toLowerCase(),score=(/trabaj|emplead|personal|plantilla|nomin|worker/.test(p)?2:0)+(pers.some(x=>x.nif||x.naf)?2:0)+(/client|proveed|empresa/.test(p)?-1:0);
+        out.push({path,pers,score,ctx});
+      }
+      o.forEach((x,i)=>{const nm=x&&typeof x==='object'?pick(x,KN):'';rec(x,path+'['+(nm||i)+']',depth+1,nm||ctx)});
+    }else Object.keys(o).forEach(k=>{let v=o[k];if(typeof v==='string'&&v.length>2&&/^[\[{]/.test(v.trim())){try{v=JSON.parse(v)}catch(e){}}rec(v,path+' › '+k,depth+1,ctx)});
+  })(root,origen,0,'');
+  return out.sort((a,b)=>b.score-a.score);
+}
+function scanLocal(){const raiz={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k===KEY)continue;try{raiz[k]=JSON.parse(localStorage.getItem(k))}catch(e){}}
+  const c=buscarPersonas(raiz,'navegador');if(!c.length){$('#scanRes').innerHTML='<div class="banner w">No he encontrado listas de trabajadores en este navegador. Si GestiónPro está en otro equipo o usa Drive, descarga allí una copia de seguridad .json y ábrela aquí.</div>';return}mostrarCandidatos(c)}
+let CAND=[];
+function mostrarCandidatos(c){
+  CAND=c;if(!c.length){$('#scanRes').innerHTML='<div class="banner w">No he encontrado trabajadores en ese archivo.</div>';return}
+  const opts=(g)=>`<option value="">— elegir empresa —</option>${S.empresas.map(e=>`<option value="${e.id}" ${g.ctx&&e.nombre.toLowerCase()===g.ctx.toLowerCase()?'selected':''}>${esc(e.nombre)}</option>`).join('')}${g.ctx&&!S.empresas.some(e=>e.nombre.toLowerCase()===g.ctx.toLowerCase())?`<option value="new:${esc(g.ctx)}" selected>Crear empresa «${esc(g.ctx)}»</option>`:''}<option value="new:">Crear empresa nueva…</option>`;
+  $('#scanRes').innerHTML=`<p class="small">He encontrado ${c.length} lista(s). Las más probables salen primero. Marca los trabajadores y elige a qué empresa pertenecen.</p>`+c.slice(0,15).map((g,gi)=>`<div class="card" style="background:#fafbfc"><div class="row"><b class="small">${esc(g.path)}</b><span class="chip">${g.pers.length}</span><label class="right">Empresa<select id="cg_${gi}">${opts(g)}</select></label><button class="b p sm" onclick="importarGrupo(${gi})">Importar marcados</button></div>
+  <table class="t list"><tbody>${g.pers.map((p,pi)=>`<tr><td><input type="checkbox" id="cp_${gi}_${pi}" ${g.score>0?'checked':''}></td><td>${esc(p.nombre)}</td><td>${esc(p.nif)}</td><td>${esc(p.naf)}</td><td>${esc(p.puesto)}</td></tr>`).join('')}</tbody></table></div>`).join('');
+}
+function importarGrupo(gi){
+  const g=CAND[gi];let eid=$('#cg_'+gi).value;
+  if(!eid){alert('Elige la empresa');return}
+  if(eid.startsWith('new:')){let n=eid.slice(4)||prompt('Nombre de la empresa');if(!n)return;const e={id:uid(),nombre:n,cif:'',ccc:'',domicilio:'',localidad:'',ccaa:'AN',modoExtra:'diario',gpId:''};S.empresas.push(e);eid=e.id}
+  let nu=0,vi=0;
+  g.pers.forEach((p,pi)=>{if(!$('#cp_'+gi+'_'+pi).checked)return;
+    const ex=S.trabajadores.find(t=>t.empresaId===eid&&((p.nif&&t.nif===p.nif.toUpperCase())||t.nombre.toLowerCase()===p.nombre.toLowerCase()));
+    if(ex){ex.gpId=p.gpId||ex.gpId;ex.nif=ex.nif||p.nif.toUpperCase();ex.naf=ex.naf||p.naf;ex.puesto=ex.puesto||p.puesto;vi++}
+    else{S.trabajadores.push({id:uid(),empresaId:eid,nombre:p.nombre,nif:p.nif.toUpperCase(),naf:p.naf,puesto:p.puesto,alta:'',baja:'',vacDias:30,tipoVac:'naturales',activo:true,gpId:p.gpId,horarios:[horarioDefecto()]});nu++}});
+  UI.emp=eid;save();initHeader();toast(`${nu} nuevos, ${vi} vinculados`);
+  $('#scanRes').insertAdjacentHTML('afterbegin',`<div class="banner g">${nu} trabajadores importados y ${vi} vinculados en «${esc(emp(eid).nombre)}». Revisa su horario en «Trabajadores y horarios» (se ha puesto L-V 8:00-15:00 por defecto).</div>`);
+}
+
+/* =========================================================
+   PDF
+   ========================================================= */
+function pdfOK(){if(!(window.jspdf&&window.jspdf.jsPDF)){alert('No se ha podido cargar el generador de PDF (necesita conexión a internet la primera vez).');return false}return true}
+function pdfPagina(doc,w,ym,opt={}){
+  /* A4 apaisado: hoja 1 = días 1-15 (anverso), hoja 2 = días 16-fin + totales y firmas (reverso) */
+  const e=emp(w.empresaId),[y,m]=ym.split('-').map(Number),c=calcMes(w,ym),k=rk(w.id,ym),bl=!!opt.blanco,f=bl?null:S.firmas[k];
+  const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=10;
+  // --- cabecera completa (anverso)
+  const LG=logoInf();
+  if(LG){try{const p=doc.getImageProperties(LG);let h=13,wd=p.width*h/p.height;if(wd>45){wd=45;h=wd*p.height/p.width}doc.addImage(LG,/^data:image\/png/i.test(LG)?'PNG':'JPEG',M,7,wd,h)}catch(err){}}
+  else{doc.setFillColor(31,78,121);doc.roundedRect(M,7,24,11,2,2,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(S.config.gestor||'JMLS',M+12,14.3,{align:'center'})}
+  doc.setTextColor(29,36,51);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text('REGISTRO DIARIO DE JORNADA',W-M,12,{align:'right'});
+  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(`Mes: ${MESES[m-1].toUpperCase()} ${y}  ·  Hoja 1 de 2 (días 1 a 15)`,W-M,17.5,{align:'right'});
+  doc.setDrawColor(200);doc.line(M,21,W-M,21);doc.setFontSize(8.3);
+  const cols=[[['Empresa',e.nombre],['CIF',e.cif||'']],[['C.C.C.',e.ccc||''],['Centro de trabajo',[e.domicilio,e.localidad].filter(Boolean).join(', ')]],[['Trabajador/a',w.nombre],['NIF/NIE',w.nif||'']],[['Nº afiliación S.S.',w.naf||''],['Puesto',w.puesto||'']]];
+  const cw=(W-2*M)/4;
+  cols.forEach((col,ci)=>col.forEach((r,i)=>{const x=M+ci*cw,yy=26+i*4.4;doc.setFont('helvetica','bold');doc.text(r[0]+':',x,yy);doc.setFont('helvetica','normal');doc.text(String(r[1]).slice(0,38),x+(r[0].length>14?28:20),yy)}));
+  // --- tabla
+  const partida=true; // siempre mañana y tarde (jornada partida)
+  const head=partida?['Día','Entrada\nmañana','Firma','Salida\nmañana','Firma','Entrada\ntarde','Firma','Salida\ntarde','Firma','Total','Extra','Observaciones']:['Día','Entrada','Firma entrada','Salida','Firma salida','Total','Extra','Observaciones'];
+  const fila=x=>{const t=x.r.t||[],st=x.inf.estado;const obs=st==='laborable'?(bl?'':(x.r.nota||'')):(x.inf.etq+(x.r.forzar&&!bl?' - trabajado':'')+(x.r.nota&&!bl?' - '+x.r.nota:''));
+    const v=(j,kk)=>bl?'':((t[j]||{})[kk]||'');const r=[DOW2[dowOf(x.d)]+' '+pad(x.i),v(0,'e'),'',v(0,'s'),''];
+    if(partida)r.push(v(1,'e'),'',v(1,'s'),'');r.push(bl||!x.trabajado?'':fmtH(x.trabajado),bl||!x.ex?'':fmtH(x.ex),obs);return r};
+  const exCol=partida?10:6;
+  const cs=partida?{0:{cellWidth:14},1:{cellWidth:15,halign:'center'},2:{cellWidth:35},3:{cellWidth:15,halign:'center'},4:{cellWidth:35},5:{cellWidth:15,halign:'center'},6:{cellWidth:35},7:{cellWidth:15,halign:'center'},8:{cellWidth:35},9:{cellWidth:12,halign:'right'},10:{cellWidth:12,halign:'right'},11:{cellWidth:'auto',fontSize:6.5}}
+                  :{0:{cellWidth:15},1:{cellWidth:19,halign:'center'},2:{cellWidth:62},3:{cellWidth:19,halign:'center'},4:{cellWidth:62},5:{cellWidth:14,halign:'right'},6:{cellWidth:14,halign:'right'},7:{cellWidth:'auto'}};
+  const tabla=(dias,startY,alto)=>doc.autoTable({startY,margin:{left:M,right:M,top:8,bottom:4},head:[head],body:dias.map(fila),theme:'grid',pageBreak:'avoid',
+    styles:{fontSize:7.6,cellPadding:0.8,lineColor:[170,177,187],lineWidth:0.2,textColor:[29,36,51],valign:'middle',minCellHeight:alto,overflow:'ellipsize'},
+    headStyles:{fillColor:[31,78,121],textColor:255,fontSize:7,halign:'center',valign:'middle',minCellHeight:5.5,overflow:'linebreak',cellPadding:0.6},columnStyles:cs,
+    didParseCell:h=>{if(h.section!=='body')return;const x=dias[h.row.index],st=x.inf.estado;
+      if(st==='festivo')h.cell.styles.fillColor=[253,232,230];else if(st==='ausencia')h.cell.styles.fillColor=x.inf.aus.tipo==='vacaciones'?[228,238,250]:[255,243,222];else if(st==='descanso'||st==='fuera')h.cell.styles.fillColor=[243,244,246];
+      if(h.column.index===exCol&&x.ex&&!bl){h.cell.styles.fontStyle='bold';h.cell.styles.textColor=[150,80,0]}}});
+  const lw=(W-2*M)*0.48;
+  const firmas=(yy,txt)=>{const fx=M+lw+6,fw=(W-M-fx-6)/2,fy=yy,fh=Math.min(28,H-5-fy-2);
+    doc.setTextColor(29,36,51);doc.setFontSize(8);doc.setFont('helvetica','normal');
+    doc.text(`En ${e.localidad||'__________'}, a ${txt}`,fx,fy);
+    doc.setDrawColor(170);doc.rect(fx,fy+2,fw,fh);doc.rect(fx+fw+6,fy+2,fw,fh);
+    doc.setFontSize(7.3);doc.text('Firma de la persona trabajadora',fx+2,fy+6);doc.text('Firma y sello de la empresa',fx+fw+8,fy+6);
+    const ih=Math.min(18,fh-7),iw=ih*2.4;
+    if(f){try{doc.addImage(f.img,'PNG',fx+fw/2-iw/2,fy+7,iw,ih)}catch(err){}}
+    if(e.firma){try{doc.addImage(e.firma,'PNG',fx+fw+6+fw/2-iw/2,fy+7,iw,ih)}catch(err){}}};
+  const d1=c.dias.slice(0,15),d2=c.dias.slice(15),pie=38;
+  const a1=Math.min(10.5,(H-37-5.5-pie-6)/15);tabla(d1,37,a1);
+  {const yy=doc.lastAutoTable.finalY+5;
+   doc.setFontSize(8.3);doc.setTextColor(29,36,51);doc.setFont('helvetica','bold');doc.text('Conformidad días 1 a 15',M,yy);
+   doc.setFont('helvetica','normal');doc.setFontSize(7.2);doc.setTextColor(90);
+   doc.text(doc.splitTextToSize('La persona trabajadora y la empresa firman la conformidad con las horas de entrada y salida registradas en esta cara (días 1 a 15). Los totales del mes figuran en el reverso.',lw),M,yy+4.5);
+   firmas(yy,f?fmtFecha(f.ts.slice(0,10)):(bl?'____/____/________':fmtFecha(ym+'-15')))}
+  // --- reverso
+  doc.addPage();
+  doc.setFontSize(8.5);doc.setFont('helvetica','bold');doc.setTextColor(29,36,51);doc.text(`${w.nombre}${w.nif?' · '+w.nif:''}`,M,10);
+  doc.setFont('helvetica','normal');doc.text(`${e.nombre} · ${MESES[m-1]} ${y} · Hoja 2 de 2 (días 16 a ${c.dias.length})`,W-M,10,{align:'right'});
+  const a2=Math.min(10.5,(H-13-5.5-pie-6)/d2.length);tabla(d2,13,a2);
+  let yy=doc.lastAutoTable.finalY+5;
+  // totales (izquierda)
+  doc.setFontSize(8.3);doc.setTextColor(29,36,51);
+  const T=bl?[['Horas previstas del mes',fmtH(c.tot.teor)],['Total horas ordinarias','__________'],['Total horas extraordinarias','__________'],['Vacaciones / festivos',c.tot.vac+' / '+c.tot.fest+' días']]
+            :[['Horas previstas',fmtH(c.tot.teor)],['Horas trabajadas',fmtH(c.tot.trab)],['Ordinarias',fmtH(c.tot.ord)],['Extraordinarias',fmtH(c.tot.extra)],['Días trabajados',String(c.tot.diasTrab)],['Vacaciones / festivos / otras',c.tot.vac+' / '+c.tot.fest+' / '+c.tot.aus+' días']];
+  T.forEach((r,i)=>{const col=i%2,row=Math.floor(i/2),x=M+col*lw/2,ty=yy+row*4.6;doc.setFont('helvetica',r[0].startsWith('Extra')||r[0].includes('extraord')?'bold':'normal');doc.text(r[0]+': '+r[1],x,ty)});
+  let ly=yy+Math.ceil(T.length/2)*4.6+1;
+  doc.setFontSize(6.3);doc.setTextColor(90);doc.setFont('helvetica','normal');
+  const leg=`Registro diario de jornada con hora de inicio y fin (art. 34.9 ET). Horas extraordinarias registradas día a día y totalizadas en el periodo de abono${c.modo==='mensual'?' (cómputo mensual)':''} (art. 35.5 ET); se entrega copia del resumen a la persona trabajadora. La empresa conserva este registro durante cuatro años a disposición de la persona trabajadora, de sus representantes y de la Inspección de Trabajo y Seguridad Social.`;
+  doc.text(doc.splitTextToSize(leg,lw),M,ly);
+  firmas(yy,f?fmtFecha(f.ts.slice(0,10)):(bl?'____/____/________':fmtFecha(ymd(new Date(y,m,0)))));
+}
+function nombreArchivo(w,ym,bl){return `${bl?'Hoja firmas':'Registro jornada'} ${w.nombre} ${ym}`.replace(/[^\wáéíóúñÁÉÍÓÚÑüÜ \-]/g,'').trim()+'.pdf'}
+function pdfUno(bl){if(!pdfOK())return;const w=trab(UI.trab);const doc=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:'landscape'});pdfPagina(doc,w,UI.mes,{blanco:bl});doc.save(nombreArchivo(w,UI.mes,bl))}
+function pdfTodos(){if(!pdfOK())return;const ws=trabsEmp().filter(w=>w.activo!==false);
+  openModal(`<h2>PDF de todos los trabajadores</h2><p>${ws.length} trabajadores · ${MESES[+UI.mes.slice(5)-1]} ${UI.mes.slice(0,4)}</p><label style="flex-direction:row;gap:6px;align-items:center;margin-bottom:10px;color:var(--ink)"><input type="checkbox" id="pdfBl"> Hojas en blanco para rellenar y firmar a mano cada día</label><div class="row"><button class="b p" onclick="pdfTodosUno($('#pdfBl').checked)">Un solo PDF (todos los trabajadores)</button><button class="b" onclick="pdfTodosSep($('#pdfBl').checked)">Un PDF por trabajador</button><button class="b right" onclick="closeModal()">Cerrar</button></div>`)}
+function pdfTodosUno(bl){const ws=trabsEmp().filter(w=>w.activo!==false),doc=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:'landscape'});ws.forEach((w,i)=>{if(i)doc.addPage();pdfPagina(doc,w,UI.mes,{blanco:bl})});doc.save(`${bl?'Hojas firmas':'Registro jornada'} ${emp(UI.emp).nombre} ${UI.mes}.pdf`.replace(/[^\wáéíóúñÁÉÍÓÚÑ .\-]/g,''));closeModal()}
+async function pdfTodosSep(bl){const ws=trabsEmp().filter(w=>w.activo!==false);for(const w of ws){const doc=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:'landscape'});pdfPagina(doc,w,UI.mes,{blanco:bl});doc.save(nombreArchivo(w,UI.mes,bl));await new Promise(r=>setTimeout(r,400))}closeModal()}
+
+/* ---------- enlace con GestiónPro ---------- */
+const nrm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.,]/g,'').replace(/\b(sl|sa|slu)\b/g,'').replace(/\s+/g,' ').trim();
+function empDeCliente(c,crear){
+  let e=S.empresas.find(x=>x.gpId===c.id)||S.empresas.find(x=>!x.gpId&&nrm(x.nombre)===nrm(c.name));
+  if(!e&&crear){e={id:uid(),nombre:c.name,cif:(c.nif||'').toUpperCase(),ccc:'',domicilio:c.addr||'',localidad:'',ccaa:'AN',modoExtra:'diario',gpId:c.id};S.empresas.push(e)}
+  if(e){e.gpId=c.id;if(!e.cif&&c.nif)e.cif=c.nif.toUpperCase();if(!e.domicilio&&c.addr)e.domicilio=c.addr}
+  return e;
+}
+function syncGP(aviso,soloCid){
+  if(!BR)return;let ne=0,nt=0;const antes=JSON.stringify(S);
+  BR.clients().forEach(c=>{if(soloCid&&c.id!==soloCid)return;const ws=BR.workers(c.id);if(!ws.length&&c.id!==soloCid&&!S.empresas.some(x=>x.gpId===c.id))return;
+    const had=S.empresas.length,e=empDeCliente(c,true);if(S.empresas.length>had)ne++;
+    ws.forEach(w=>{let t=S.trabajadores.find(x=>x.gpId===w.id)||S.trabajadores.find(x=>x.empresaId===e.id&&((w.dni&&x.nif===String(w.dni).toUpperCase())||nrm(x.nombre)===nrm(w.nombre)));
+      if(!t){t={id:uid(),empresaId:e.id,nombre:w.nombre,nif:String(w.dni||'').toUpperCase(),naf:w.nss||'',puesto:w.cat||'',alta:'',baja:'',vacDias:30,tipoVac:'naturales',activo:true,gpId:w.id,horarios:[horarioDefecto()]};S.trabajadores.push(t);nt++}
+      else{t.gpId=w.id;t.nombre=w.nombre||t.nombre;if(w.dni)t.nif=String(w.dni).toUpperCase();if(w.nss)t.naf=w.nss;if(w.cat)t.puesto=w.cat}})});
+  if(JSON.stringify(S)!==antes)save();
+  if(aviso){render();toast(ne||nt?`${ne} empresas y ${nt} trabajadores nuevos traídos de GestiónPro`:'Todo al día con GestiónPro')}
+}
+window.chOpen=cid=>{if(BR){S=load();if(cid){const c=BR.clients().find(x=>x.id===cid);if(c){syncGP(false,cid);const e=empDeCliente(c,false);if(e){UI.emp=e.id;UI.trab=''}}}}
+  if(UI.tab!=='registro')goTab('registro');else render();window.scrollTo(0,0)};
+window.chRefresh=()=>{if(!BR)return;S=load();syncGP(false);render()};
+if(BR){document.documentElement.classList.add('emb');const st=document.createElement('style');
+  st.textContent=`.grid2>*{min-width:0}.card{min-width:0}#regPanel .right.row{flex-wrap:wrap}main{overflow-x:hidden}.emb header h1 small{display:none}.emb header{padding:8px 12px}.emb main{padding:12px}
+@media(max-width:700px){.emb header h1{font-size:15px;width:100%}.emb header select,.emb header input{flex:1;min-width:0}#hdrInfo{display:none}.emb main{padding:8px}.emb .card{padding:10px}}`;
+  document.head.appendChild(st);syncGP(false)}
+render();
+window.chReady=true;
+if(MIGRADO)setTimeout(()=>toast('He traído a GestiónPro el control horario que tenías en este ordenador'),600);
 <\/script>
 </body>
 </html>
@@ -8812,7 +9453,7 @@ function syncRefreshUI(){
   if(syncUIBusy()){ syncPendingRefresh=true; return; }
   syncPendingRefresh=false;
   renderBranding(); renderSidebarClients(); renderTimerWidget();
-  escanRefreshFrame(); clasCajaRefreshFrame(); ratiosRefreshFrame(); extractosRefreshFrame();
+  escanRefreshFrame(); clasCajaRefreshFrame(); ratiosRefreshFrame(); extractosRefreshFrame(); jornadaRefreshFrame();
   const act=document.querySelector('#main .view.active'); const v=act?act.id.replace('view-',''):'home';
   if(v==='client'){
     if(!CID||!db.clients[CID]){ CID=null; showView('home'); return; }
@@ -10845,7 +11486,7 @@ function bkAplicar(p,merge){
   if(typeof contaEnsure==='function') contaEnsure();
   migrateNominas(); saveDB(); renderBranding();
   CID=null; WID=null; EID=null;
-  renderSidebarClients(); if(typeof factNotify==='function') factNotify(); escanRefreshFrame(); clasCajaRefreshFrame(); ratiosRefreshFrame(); extractosRefreshFrame();
+  renderSidebarClients(); if(typeof factNotify==='function') factNotify(); escanRefreshFrame(); clasCajaRefreshFrame(); ratiosRefreshFrame(); extractosRefreshFrame(); jornadaRefreshFrame();
   renderHome(); showView('home');
   toast('✓ Copia restaurada ('+(merge?'fusionada':'reemplazada')+') — '+Object.keys(db.clients).length+' clientes');
 }
@@ -10883,6 +11524,32 @@ function clasCajaRun(){
   const p=CCAJA.pending; CCAJA.pending=null; if(p) p(w);
 }
 function clasCajaRefreshFrame(){ const w=CCAJA.frame?.contentWindow; if(w&&w.ccReady) w.ccRefresh(); }
+// ══ CONTROL HORARIO (registro diario de jornada) ══
+const JOR={frame:null,pending:null};
+window.jornadaBridge={
+  get(){ return db.jornada?JSON.parse(JSON.stringify(db.jornada)):null; },
+  set(o){ db.jornada=JSON.parse(JSON.stringify(o)); saveDB(); },
+  clients(){ return sortedClients().map(c=>({id:c.id,name:c.name||'',nif:c.nif||'',addr:c.addr||''})).filter(c=>c.name); },
+  workers(cid){ return Object.values((db.workers||{})[cid]||{}).map(w=>({id:w.id,nombre:w.nombre||'',dni:w.dni||'',nss:w.nss||'',cat:w.cat||''})).filter(w=>w.nombre); },
+  brand(){ const e=cfg(); return {logo:e.logo||'',nombre:e.empresa||'José María Luque Sánchez'}; }
+};
+function jornadaFrame(){
+  if(JOR.frame) return JOR.frame;
+  const fr=document.createElement('iframe'); fr.id='jornada-frame'; fr.title='Control horario';
+  fr.srcdoc=document.getElementById('jornada-src').textContent.replace(/<\\\/script/g,'</script').replace(/<\\!--/g,'<!--');
+  fr.addEventListener('load',()=>jornadaRun());
+  document.getElementById('jornada-host').appendChild(fr); JOR.frame=fr; return fr;
+}
+function jornadaRun(){
+  const w=JOR.frame?.contentWindow; if(!w||!w.chReady){ if(JOR.pending) setTimeout(jornadaRun,150); return; }
+  const p=JOR.pending; JOR.pending=null; if(p) p(w);
+}
+function jornadaRefreshFrame(){ const w=JOR.frame?.contentWindow; if(w&&w.chReady) w.chRefresh(); }
+function openJornada(cid){
+  showView('jornada'); jornadaFrame();
+  JOR.pending=w=>w.chOpen(cid&&db.clients[cid]?cid:''); jornadaRun();
+}
+
 // ══ EXTRACTOS BANCARIOS ══
 const EXTR={frame:null,pending:null};
 window.extractosBridge={
