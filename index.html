@@ -616,7 +616,7 @@ function gpLockOlvido(){
       </button>
       <div id="sync-status\" style="font-size:10px;color:rgba(255,255,255,.35);padding:4px 9px;min-height:16px;"></div>
     </div>
-    <p>PGC España · Guardado automático · <b style="color:rgba(255,255,255,.55)">versión 34</b></p>
+    <p>PGC España · Guardado automático · <b style="color:rgba(255,255,255,.55)">versión 35</b></p>
   </div>
 </div>
 
@@ -11244,7 +11244,17 @@ async function portalComprueba(cid,act){
   const sinArch=portalTodos(cid).length-docs.length;
   if(!document.getElementById('pt-pdf')) return;
   pdf.innerHTML=`<span>${docs.length-faltan.length} de ${docs.length} PDF subidos (albaranes y facturas)${sinArch?` · ${sinArch} documento(s) sin PDF escaneado`:''}</span>`+
-    (faltan.length?`<button class="btn btn-primary btn-sm" id="pt-go" onclick="portalSubir('${cid}')">Subir ${faltan.length} PDF</button>`:'<span class="badge badge-ok">✓ Todos subidos</span>');
+    (faltan.length?`<button class="btn btn-primary btn-sm" id="pt-go" onclick="portalSubir('${cid}')">Subir ${faltan.length} PDF</button>`:'<span class="badge badge-ok">✓ Todos subidos</span>')+
+    portalListaPend(faltan,portalTodos(cid).filter(a=>!docs.includes(a)));
+}
+function portalListaPend(faltan,sinPdf){
+  if(!faltan.length&&!sinPdf.length) return '';
+  const esAlb=a=>!!(db.albaranes&&db.albaranes[a.id]);
+  const fila=a=>`<tr><td style="white-space:nowrap;padding:3px 6px;">${a.fecha?fmtDate(a.fecha):'—'}</td><td style="padding:3px 6px;">${esAlb(a)?'🚚 Albarán':'🧾 Factura'}</td><td style="padding:3px 6px;">${esc(a.proveedor||'—')}</td><td style="padding:3px 6px;">${esc(a.num||a.numero||'')}</td><td style="padding:3px 6px;text-align:right;white-space:nowrap;">${a.total!=null&&a.total!==''?fmtM(+a.total||0):''}</td></tr>`;
+  const ord=l=>l.slice().sort((x,y)=>String(y.fecha||'').localeCompare(String(x.fecha||'')));
+  const tabla=(t,l,nota)=>`<details style="width:100%;margin-top:6px;"><summary style="cursor:pointer;">${t} (${l.length})</summary>${nota?`<div class="ts tm" style="margin:4px 0;">${nota}</div>`:''}<div style="max-height:220px;overflow:auto;margin-top:4px;"><table style="width:100%;border-collapse:collapse;font-size:12px;"><thead><tr style="text-align:left;color:#667;"><th style="padding:3px 6px;">Fecha</th><th style="padding:3px 6px;">Tipo</th><th style="padding:3px 6px;">Proveedor</th><th style="padding:3px 6px;">Nº</th><th style="padding:3px 6px;text-align:right;">Total</th></tr></thead><tbody>${ord(l).map(fila).join('')}</tbody></table></div></details>`;
+  return (faltan.length?tabla('Ver los pendientes de subir',faltan,'Tienen PDF guardado pero aún no está en Drive: el cliente los ve en la lista, pero sin poder abrir el PDF.'):'')+
+         (sinPdf.length?tabla('Ver los que no tienen PDF',sinPdf,'Están apuntados sin archivo escaneado (o el PDF se guardó fuera de la carpeta). Para que el cliente pueda abrirlos, vuelve a escanearlos o adjunta el PDF en Escaneo.'):'');
 }
 async function portalActivar(cid,nuevo){
   const c=db.clients[cid];
