@@ -616,7 +616,7 @@ function gpLockOlvido(){
       </button>
       <div id="sync-status\" style="font-size:10px;color:rgba(255,255,255,.35);padding:4px 9px;min-height:16px;"></div>
     </div>
-    <p>PGC España · Guardado automático · <b style="color:rgba(255,255,255,.55)">versión 33</b></p>
+    <p>PGC España · Guardado automático · <b style="color:rgba(255,255,255,.55)">versión 34</b></p>
   </div>
 </div>
 
@@ -11281,10 +11281,12 @@ async function bandejaRevisa(forzar){
     BANDEJA.items=r.items||[];
     const pend=BANDEJA.items.filter(x=>x.estado==='pendiente'); BANDEJA.pend=pend.length; bandejaBadge();
     const nuevos=pend.filter(x=>!BANDEJA.vistos.has(x.id));
-    if(nuevos.length){
+    pend.filter(x=>x.origen==='yo').forEach(x=>BANDEJA.vistos.add(x.id));
+    const nuevosC=nuevos.filter(x=>x.origen!=='yo');
+    if(nuevosC.length){ const nuevos=nuevosC;
       nuevos.forEach(x=>BANDEJA.vistos.add(x.id)); localStorage.setItem('gp_bandeja_vistos',JSON.stringify([...BANDEJA.vistos].slice(-500)));
       toast(nuevos.length===1?`📥 ${nuevos[0].cliente} te ha enviado ${nuevos[0].tipo==='factura'?'una factura':'un albarán'}`:`📥 ${nuevos.length} documentos nuevos de clientes`);
-    }
+    } else if(nuevos.length) localStorage.setItem('gp_bandeja_vistos',JSON.stringify([...BANDEJA.vistos].slice(-500)));
     if(document.getElementById('bj-lista')) bandejaPinta();
   }catch(e){ console.warn('Bandeja',e); }
   finally{ BANDEJA.busy=false; }
@@ -11294,7 +11296,7 @@ function bandejaFecha(t){ const d=new Date(t); return isNaN(d)?'':d.toLocaleDate
 function bandejaTam(n){ return n>1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' KB'; }
 function bandejaUI(){
   if(!syncOn()){ bkModal('Documentos de clientes','<p>Primero conecta GestiónPro con Google Drive (menú lateral → <b>Sincronización</b>).</p><div class="modal-foot"><span class="f1"></span><button class="btn" onclick="closeModal(\'modal-backup\')">Cerrar</button></div>'); return; }
-  bkModal('Documentos de clientes',`<p class="ts tm" style="margin-bottom:8px;">Albaranes y facturas que tus clientes te envían desde la app. No aparecen en su lista hasta que los aceptas: <b>«Pasar a Escaneo»</b> los abre en Escaneo de facturas (con el cliente y el tipo ya puestos) para que revises los datos y los guardes como siempre.</p>
+  bkModal('Documentos de clientes',`<p class="ts tm" style="margin-bottom:8px;">Albaranes y facturas que tus clientes te envían desde la app, y lo que compartes tú desde el móvil (📲). No aparecen en su lista hasta que los aceptas: <b>«Pasar a Escaneo»</b> los abre en Escaneo de facturas (con el cliente y el tipo ya puestos) para que revises los datos y los guardes como siempre.</p>
     <div id="bj-lista"><div class="ts tm">Cargando…</div></div>
     <div class="modal-foot"><button class="btn btn-sm" onclick="bandejaRevisa(true)">↻ Actualizar</button><span class="f1"></span><button class="btn" onclick="closeModal('modal-backup')">Cerrar</button></div>`);
   if((SYNC.sv||0)<8){ syncApi({accion:'leer',v:SYNC.v}).then(r=>{ if(r&&r.ok){ SYNC.sv=r.sv||0; syncStore(); } bandejaPinta(); bandejaRevisa(true); }).catch(e=>{ document.getElementById('bj-lista').innerHTML='<div class="alert alert-err">'+esc(e.message)+'</div>'; }); }
@@ -11304,8 +11306,18 @@ function bandejaPinta(){
   const el=document.getElementById('bj-lista'); if(!el) return;
   if((SYNC.sv||0)<8){ el.innerHTML='<div class="alert alert-err" style="font-size:12px;">Falta actualizar el Apps Script a la <b>versión 8</b> (GestionPro_Sync_Codigo_v8.gs): pégalo, ejecuta «configurar» una vez para dar permiso a los avisos por email y crea una versión nueva de la implementación.</div>'; return; }
   const pend=BANDEJA.items.filter(x=>x.estado==='pendiente'), rev=BANDEJA.items.filter(x=>x.estado!=='pendiente');
-  const chips=x=>x.archivos.map((a,n)=>`<button class="btn btn-sm" style="font-size:11.5px;" onclick="bandejaVer('${x.id}',${n})">${a.tipo==='application/pdf'?'📄':'🖼️'} ${esc(a.nombre)} · ${bandejaTam(a.bytes)}</button>`).join(' ');
-  el.innerHTML=(pend.length?pend.map(x=>`<div class="card" style="padding:.7rem .85rem;margin-bottom:8px;" id="bj-${x.id}">
+  const chips=x=>x.archivos.map((a,n)=>`<button class="btn btn-sm" style="font-size:11.5px;" onclick="bandejaVer('${x.id}',${n})">${a.tipo==='application/pdf'?'📄':/^image\//.test(a.tipo)?'🖼️':'📎'} ${esc(a.nombre)} · ${bandejaTam(a.bytes)}</button>`).join(' ');
+  const cliOpts=x=>`<option value="">— Sin cliente —</option>`+sortedClients().map(c=>`<option value="${c.id}" ${c.id===x.cid?'selected':''}>${esc(c.name)}</option>`).join('');
+  const mio=x=>`<div class="card" style="padding:.7rem .85rem;margin-bottom:8px;border-left:3px solid #2A5080;" id="bj-${x.id}">
+      <div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;"><b>📲 Compartido por ti</b><span class="ts tm">${bandejaFecha(x.creado)}</span></div>
+      ${x.nota?`<div class="ts" style="margin-top:2px;">Nota: ${esc(x.nota)}</div>`:''}
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;">${chips(x)}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+        <select id="bj-cli-${x.id}" style="flex:1;min-width:160px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;">${cliOpts(x)}</select>
+        <select id="bj-tip-${x.id}" style="padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;"><option value="factura" ${x.tipo!=='albaran'?'selected':''}>Factura</option><option value="albaran" ${x.tipo==='albaran'?'selected':''}>Albarán</option></select></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-primary btn-sm" onclick="bandejaEscaneo('${x.id}')">Pasar a Escaneo →</button><button class="btn btn-sm" onclick="bandejaMarca('${x.id}','aceptado')" title="Ya lo he guardado en otro sitio">Marcar como hecho</button><button class="btn btn-sm" onclick="if(confirm('¿Borrar este envío y sus archivos de la bandeja de Drive?')) bandejaMarca('${x.id}','borrado')">Borrar</button></div>
+    </div>`;
+  el.innerHTML=(pend.length?pend.map(x=>x.origen==='yo'?mio(x):`<div class="card" style="padding:.7rem .85rem;margin-bottom:8px;" id="bj-${x.id}">
       <div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;"><b>${esc(x.cliente)}</b><span class="badge">${x.tipo==='factura'?'🧾 Factura':'📄 Albarán'}</span><span class="ts tm">${bandejaFecha(x.creado)}</span></div>
       ${x.proveedor?`<div class="ts">Proveedor: <b>${esc(x.proveedor)}</b></div>`:''}${x.nota?`<div class="ts" style="margin-top:2px;">Nota: ${esc(x.nota)}</div>`:''}
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;">${chips(x)}</div>
@@ -11314,7 +11326,7 @@ function bandejaPinta(){
     </div>`).join(''):'<div class="ts tm" style="padding:10px 0;">✓ No hay documentos pendientes de revisar.</div>')+
     (rev.length?`<details style="margin-top:10px;"><summary class="ts" style="cursor:pointer;">Revisados recientemente (${rev.length})</summary><div style="margin-top:6px;">${rev.map(x=>`<div class="ts" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:5px 0;border-bottom:1px solid #e5e7eb;">
       <span>${x.estado==='aceptado'?'<span class="badge badge-ok">Aceptado</span>':'<span class="badge" style="background:#fdecea;color:#b42318;">Rechazado</span>'}</span>
-      <b>${esc(x.cliente)}</b><span>${x.tipo==='factura'?'Factura':'Albarán'}${x.proveedor?' · '+esc(x.proveedor):''}</span><span class="tm">${bandejaFecha(x.creado)}</span>${x.motivo?`<span class="tm">«${esc(x.motivo)}»</span>`:''}
+      <b>${x.origen==='yo'?'📲 Compartido por ti':esc(x.cliente)}</b><span>${x.origen==='yo'?x.archivos.map(a=>esc(a.nombre)).join(', '):(x.tipo==='factura'?'Factura':'Albarán')}${x.proveedor?' · '+esc(x.proveedor):''}</span><span class="tm">${bandejaFecha(x.creado)}</span>${x.motivo?`<span class="tm">«${esc(x.motivo)}»</span>`:''}
       <span class="f1"></span><button class="btn btn-sm" onclick="bandejaEscaneo('${x.id}',true)" title="Volver a abrirlo en Escaneo">Abrir en Escaneo</button><button class="btn btn-sm" onclick="bandejaMarca('${x.id}','pendiente')">Volver a pendiente</button><button class="btn btn-sm" onclick="if(confirm('¿Borrar este envío y sus archivos de la bandeja de Drive?')) bandejaMarca('${x.id}','borrado')">Borrar</button></div>`).join('')}</div></details>`:'');
 }
 async function bandejaArchivos(id){
@@ -11324,7 +11336,7 @@ async function bandejaArchivos(id){
     const r=await syncApi({accion:'bandejaArchivo',id,n}); if(!r.ok) throw new Error(r.error||'No se pudo descargar');
     const bin=atob(r.b64), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
     const ext=r.tipo==='application/pdf'?'.pdf':'.'+r.tipo.split('/')[1].replace('jpeg','jpg');
-    const nombre=(x.cliente+' '+(x.tipo==='factura'?'factura':'albaran')+' '+(x.proveedor||'')+' '+(n+1)).replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,'_')+ext;
+    const nombre=x.origen==='yo'&&x.archivos[n].nombre?x.archivos[n].nombre:(x.cliente+' '+(x.tipo==='factura'?'factura':'albaran')+' '+(x.proveedor||'')+' '+(n+1)).replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,'_')+ext;
     fs.push(new File([u],nombre,{type:r.tipo}));
   }
   return fs;
@@ -11340,10 +11352,15 @@ async function bandejaEscaneo(id,reabrir){
   const card=document.getElementById('bj-'+id); if(card) card.style.opacity='.5';
   toast('Descargando el documento…');
   try{
-    const files=await bandejaArchivos(id);
+    let tipo=x.tipo,cli=x.cliente;
+    if(x.origen==='yo'){ const sc=document.getElementById('bj-cli-'+id),st=document.getElementById('bj-tip-'+id);
+      const c=sc&&sc.value?db.clients[sc.value]:(x.cid?db.clients[x.cid]:null); cli=c?c.name:''; tipo=st?st.value:(x.tipo==='albaran'?'albaran':'factura'); }
+    let files=await bandejaArchivos(id);
+    if(x.origen==='yo'){ files=files.filter(f=>f.type==='application/pdf'||/^image\//.test(f.type));
+      if(!files.length) throw new Error('Escaneo solo admite PDF y fotos. Pulsa en el archivo para abrirlo o descargarlo.'); }
     if(!reabrir) await bandejaMarca(id,'aceptado',true);
     closeModal('modal-backup');
-    openEscaneo(w=>w.efImportar(files,x.tipo,x.cliente));
+    openEscaneo(w=>w.efImportar(files,tipo,cli));
     toast('Revisa los datos en Escaneo y guarda');
   }catch(e){ if(card) card.style.opacity=''; alert('No se pudo pasar a Escaneo: '+e.message); }
 }
@@ -11690,6 +11707,48 @@ setTimeout(mobTitulo,300);
 (function(){ const st=document.getElementById('sync-status'); if(!st) return;
   const cp=()=>{ const m=document.getElementById('mob-sync'); if(m) m.textContent=st.textContent; };
   new MutationObserver(cp).observe(st,{childList:true,characterData:true,subtree:true}); cp(); })();
+
+// ══ COMPARTIR CON GESTIÓNPRO (Android: Compartir → GestiónPro) ══
+const COMP={files:[],txt:''};
+async function compartidoLee(){
+  if(!/[?&]compartir=1/.test(location.search)||!('caches' in window)) return;
+  try{ history.replaceState(null,'',location.pathname); }catch(e){}
+  try{
+    const c=await caches.open('gp-compartir'), r=await c.match('./_compartido/lista'); if(!r) return;
+    const L=await r.json(); COMP.txt=L.txt||''; COMP.files=[];
+    for(const it of L.lista){ const x=await c.match('./_compartido/'+it.i); if(!x) continue; const b=await x.blob(); COMP.files.push(new File([b],it.nombre,{type:it.tipo||b.type})); }
+    for(const k of await c.keys()) await c.delete(k);
+    if(COMP.files.length) compartidoUI();
+  }catch(e){ console.warn('compartir',e); }
+}
+function compartidoUI(){
+  const lista=COMP.files.map(f=>`<div class="ts" style="padding:3px 0;">${f.type==='application/pdf'?'📄':/^image\//.test(f.type)?'🖼️':'📎'} ${esc(f.name)} <span class="tm">· ${bandejaTam(f.size)}</span></div>`).join('');
+  const ok=syncOn();
+  bkModal('Enviar a la bandeja',`<p class="ts tm" style="margin-bottom:8px;">Lo que has compartido queda en <b>Documentos de clientes</b> para que lo revises desde el móvil o el ordenador.</p>
+    <div style="margin-bottom:10px;">${lista}</div>
+    ${ok?`<div class="fld" style="margin-bottom:8px;"><label>Cliente (opcional)</label><select id="cp-cli"><option value="">— Lo decido después —</option>${sortedClients().map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
+    <div class="fld" style="margin-bottom:8px;"><label>Es…</label><select id="cp-doc"><option value="documento">Documento</option><option value="factura">Factura</option><option value="albaran">Albarán</option></select></div>
+    <div class="fld" style="margin-bottom:4px;"><label>Nota (opcional)</label><input id="cp-nota" value="${esc(COMP.txt).slice(0,300)}"></div>
+    <div id="cp-st" class="ts" style="min-height:18px;margin-top:6px;"></div>`
+    :`<div class="alert alert-err">Para enviarlo a la bandeja, conecta antes GestiónPro con Google Drive (menú lateral → <b>Sincronización</b>).</div>`}
+    <div class="modal-foot"><button class="btn" onclick="COMP.files=[];closeModal('modal-backup')">Cancelar</button><span class="f1"></span>${ok?`<button class="btn btn-primary" id="cp-ok" onclick="compartidoEnvia()">Enviar a la bandeja</button>`:''}</div>`);
+}
+async function compartidoEnvia(){
+  const st=document.getElementById('cp-st'),bt=document.getElementById('cp-ok'); bt.disabled=true;
+  const cid=document.getElementById('cp-cli').value,c=cid?db.clients[cid]:null;
+  const base={grupo:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),cid:cid||'',cliente:c?c.name:'Compartido por ti',doc:document.getElementById('cp-doc').value,nota:document.getElementById('cp-nota').value.trim()};
+  try{
+    if((SYNC.sv||0)<11){ const r=await syncApi({accion:'leer',v:SYNC.v}); if(r&&r.ok){ SYNC.sv=r.sv||0; syncStore(); } }
+    if((SYNC.sv||0)<11) throw new Error('Falta actualizar el Apps Script a la versión 11 (GestionPro_Sync_Codigo_v11.gs) y crear una versión nueva de la implementación.');
+    for(let i=0;i<COMP.files.length;i++){ const f=COMP.files[i];
+      st.textContent=`Enviando ${i+1} de ${COMP.files.length}: ${f.name}…`;
+      const r=await syncEnviaArchivo('bandejaMia','bandejaMiaTrozos',{...base,nombre:f.name,tipo:f.type||''},b64url(new Uint8Array(await f.arrayBuffer())));
+      if(!r||!r.ok) throw new Error((r&&r.error)||'No se pudo enviar'); }
+    COMP.files=[]; closeModal('modal-backup'); toast('✓ Enviado a la bandeja de Documentos de clientes'); bandejaRevisa(true);
+  }catch(e){ st.innerHTML='<span style="color:#b42318">'+esc(e.message)+'</span>'; bt.disabled=false; }
+}
+setTimeout(compartidoLee,400);
+
 if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Primera vez en un dispositivo nuevo (p. ej. el móvil): conectar con Drive para traer los datos
 if(location.protocol==='https:'&&!syncOn()&&!Object.keys(db.clients||{}).length) setTimeout(()=>{ toast('Conecta con tu Google Drive para traer tus datos'); openSyncModal(); },700);
